@@ -305,7 +305,10 @@ async function submitBugWithVerification() {
   <div v-if="isPending">
     <ExamListLoading />
   </div>
-  <div v-else-if="isError" class="flex-1 flex flex-col items-center justify-center gap-4">
+  <div
+    v-else-if="isError"
+    class="flex-1 flex flex-col items-center justify-center gap-4 px-4 py-16 text-center"
+  >
     <template v-if="(error as any)?.status === 429">
       <p class="text-destructive text-3xl">Quá nhiều yêu cầu</p>
       <p class="text-muted-foreground text-sm">Vui lòng thử lại sau!</p>

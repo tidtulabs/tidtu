@@ -14,20 +14,28 @@ import {
 import { useHead } from "@unhead/vue";
 
 useHead({
-  title: "TIDTU",
+  title: "TIDTU - Tiện ích DTU",
   meta: [
     {
       name: "description",
-      content: "Tiện ích DTU - Tra cứu đề thi và đánh giá giảng viên đại học Duy Tân",
+      content:
+        "Tiện ích DTU: tra cứu danh sách thi DTU, danh sach thi DTU, đề thi Phòng Đào tạo Duy Tân (PDAOTAO, phong dao tao DTU) và đánh giá giảng viên Đại học Duy Tân.",
     },
     { property: "og:title", content: "TIDTU - Tiện ích DTU" },
     {
       property: "og:description",
-      content: "Tra cứu đề thi và đánh giá giảng viên đại học Duy Tân",
+      content:
+        "Tra cứu danh sách thi DTU, đề thi Phòng Đào tạo Duy Tân (pdaotao) và đánh giá giảng viên Đại học Duy Tân.",
     },
-    { property: "og:url", content: "https://tidtu.pages.dev" },
+    { property: "og:url", content: "https://tidtu.pages.dev/" },
+    { name: "twitter:title", content: "TIDTU - Tiện ích DTU" },
+    {
+      name: "twitter:description",
+      content:
+        "Tra cứu danh sách thi DTU, đề thi Phòng Đào tạo Duy Tân (pdaotao) và đánh giá giảng viên.",
+    },
   ],
-  link: [{ rel: "canonical", href: "https://tidtu.pages.dev" }],
+  link: [{ rel: "canonical", href: "https://tidtu.pages.dev/" }],
 });
 
 const cards = [

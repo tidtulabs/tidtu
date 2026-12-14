@@ -79,7 +79,7 @@ function goTo(value: number) {
 <template>
   <div
     v-if="showPagination && pageCount > 1"
-    class="flex flex-wrap items-center justify-center gap-3 py-2 px-2"
+    class="flex flex-wrap items-center justify-center gap-3 px-3 py-3"
   >
     <!-- Mobile: prev/next + editable page input -->
     <div class="flex md:hidden items-center justify-between w-full gap-0">
