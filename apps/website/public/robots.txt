@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tidtu.pages.dev/sitemap.xml
+Sitemap: https://tidtu.pages.dev/sitemap_index.xml
