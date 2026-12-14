@@ -12,7 +12,6 @@ import { IconBrandFacebook } from "@tabler/icons-vue";
     >
       <div class="space-y-1 sm:flex sm:items-center sm:gap-2 sm:space-y-0">
         <p>© 2026 ngtuonghy</p>
-        <p class="text-muted-foreground/80">Không phải website chính thức của DTU</p>
       </div>
 
       <nav class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Liên kết chân trang">
