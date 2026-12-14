@@ -14,15 +14,62 @@ import { Textarea } from "@/components/ui/textarea";
 import ImagePreviewDialog from "./ImagePreviewDialog.vue";
 import LeaveConfirmDialog from "./LeaveConfirmDialog.vue";
 
+const pageUrl = "https://tidtu.pages.dev/pdaotao/gop-y-bao-loi";
+const pageTitle = "Góp ý & Báo lỗi | TIDTU";
+const pageDescription =
+  "Gửi góp ý hoặc báo lỗi cho TIDTU để cải thiện tiện ích tra cứu danh sách thi DTU.";
+
 useHead({
-  title: "Góp ý & Báo lỗi | TIDTU",
+  title: pageTitle,
   meta: [
-    { name: "description", content: "Góp ý và báo lỗi cho TIDTU" },
-    { property: "og:title", content: "Góp ý & Báo lỗi | TIDTU" },
-    { property: "og:description", content: "Góp ý và báo lỗi cho TIDTU" },
-    { property: "og:url", content: "https://tidtu.pages.dev/pdaotao/feedback" },
+    { name: "description", content: pageDescription },
+    {
+      name: "keywords",
+      content: "góp ý tidtu, báo lỗi tidtu, phản hồi tidtu, pdaotao dtu, danh sách thi dtu",
+    },
+    { property: "og:title", content: pageTitle },
+    { property: "og:description", content: pageDescription },
+    { property: "og:url", content: pageUrl },
+    { property: "og:type", content: "website" },
+    { name: "twitter:title", content: pageTitle },
+    { name: "twitter:description", content: pageDescription },
   ],
-  link: [{ rel: "canonical", href: "https://tidtu.pages.dev/pdaotao/feedback" }],
+  link: [{ rel: "canonical", href: pageUrl }],
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Góp ý & Báo lỗi",
+        url: pageUrl,
+        description: pageDescription,
+        inLanguage: "vi",
+        isPartOf: {
+          "@type": "WebSite",
+          name: "TIDTU",
+          url: "https://tidtu.pages.dev",
+        },
+      }),
+    },
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Trang chủ", item: "https://tidtu.pages.dev/" },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Phòng Đào tạo DTU",
+            item: "https://tidtu.pages.dev/pdaotao",
+          },
+          { "@type": "ListItem", position: 3, name: "Góp ý & Báo lỗi", item: pageUrl },
+        ],
+      }),
+    },
+  ],
 });
 
 const {
@@ -126,18 +173,10 @@ async function handleSendAnother() {
 
 <template>
   <div class="max-w-5xl w-full pb-12 px-2">
-    <div class="mb-8">
-      <h2 class="text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
-        <span v-if="feedbackType === 'bug'">🐞 Báo lỗi</span>
-        <span v-else>💡 Góp ý</span>
-      </h2>
-      <p class="mt-1 text-sm text-muted-foreground">
-        <template v-if="feedbackType === 'bug'">
-          Mô tả chi tiết lỗi bạn gặp phải để chúng tôi khắc phục nhanh nhất.
-        </template>
-        <template v-else>
-          TIDTU luôn lắng nghe ý kiến của bạn để hoàn thiện hệ thống tốt hơn.
-        </template>
+    <div class="pt-2 pb-1 mb-6">
+      <h1 class="text-xl md:text-2xl font-bold text-foreground">Góp ý & Báo lỗi</h1>
+      <p class="text-sm text-muted-foreground mt-1">
+        Gửi phản hồi để giúp TIDTU cải thiện tiện ích tra cứu danh sách thi DTU.
       </p>
     </div>
 
@@ -204,6 +243,14 @@ async function handleSendAnother() {
             <span>Góp ý</span>
           </button>
         </div>
+        <p class="text-sm text-muted-foreground">
+          <template v-if="feedbackType === 'bug'">
+            Mô tả chi tiết lỗi bạn gặp phải để chúng tôi khắc phục nhanh nhất.
+          </template>
+          <template v-else>
+            TIDTU luôn lắng nghe ý kiến của bạn để hoàn thiện hệ thống tốt hơn.
+          </template>
+        </p>
       </div>
 
       <div class="space-y-2">
