@@ -11,7 +11,7 @@ type ScrapingResult = {
 const scrapingData = async (endPoint: string): Promise<ScrapingResult> => {
   try {
     const response = await fetch(`${BASE_URL}/${endPoint}`, {
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!response.ok) {
