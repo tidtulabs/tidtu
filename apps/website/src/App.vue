@@ -10,7 +10,7 @@ useHead({
     {
       name: "description",
       content:
-        "Tra cứu danh sách thi DTU, đề thi từ Phòng Đào tạo Đại học Duy Tân (pdaotao) nhanh chóng trên TIDTU.",
+        "Tra cứu danh sách thi DTU từ Phòng Đào tạo Đại học Duy Tân (pdaotao) nhanh chóng trên TIDTU.",
     },
     { name: "robots", content: "index, follow" },
     { property: "og:locale", content: "vi_VN" },
@@ -36,8 +36,7 @@ useHead({
         name: "TIDTU",
         alternateName: "Tiện ích DTU",
         url: "https://tidtu.pages.dev",
-        description:
-          "Tra cứu danh sách thi DTU, đề thi từ Phòng Đào tạo Đại học Duy Tân (pdaotao).",
+        description: "Tra cứu danh sách thi DTU từ Phòng Đào tạo Đại học Duy Tân (pdaotao).",
         inLanguage: "vi",
       }),
     },

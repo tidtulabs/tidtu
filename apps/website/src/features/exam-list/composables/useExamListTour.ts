@@ -42,7 +42,7 @@ export function useExamListTour() {
         element: '[data-tour="load-all-toggle"]',
         popover: {
           title: "Tải tất cả",
-          description: "Bật để tải đề thi từ tất cả các trang từ hệ thống trường",
+          description: "Bật để tải tất cả danh sách thi",
           side: "bottom",
           align: "start",
         },
@@ -51,7 +51,7 @@ export function useExamListTour() {
         element: '[data-tour="pagination-badge"]',
         popover: {
           title: "Trang đã đồng bộ",
-          description: "Số trang đề thi đã được đồng bộ từ hệ thống, được cập nhật liên tục",
+          description: "Số trang danh sách thi đã được đồng bộ từ hệ thống, được cập nhật liên tục",
           side: "bottom",
           align: "start",
         },
@@ -77,8 +77,9 @@ export function useExamListTour() {
       {
         element: '[data-tour="exam-table"]',
         popover: {
-          title: "Danh sách đề thi",
-          description: "Bấm icon tải xuống để lưu đề thi về máy. Đề thi mới có icon ✨",
+          title: "Danh sách thi",
+          description:
+            "Bấm biểu tượng tải xuống để lưu về máy. Danh sách mới cập nhật sẽ có biểu tượng ✨.",
           side: "top",
           align: "start",
         },
@@ -100,7 +101,7 @@ export function useExamListTour() {
       popover: {
         title: "Mới: Chế độ phân trang",
         description:
-          "Bấm để chuyển giữa xem tất cả đề thi trên một trang hoặc chia thành từng trang. Bấm ? bất lúc nào để mở hướng dẫn.",
+          "Bấm để chuyển giữa xem tất cả danh sách thi trên một trang hoặc chia thành từng trang. Bấm ? bất lúc nào để mở hướng dẫn.",
         side: "bottom",
         align: "start",
         showButtons: ["close"],

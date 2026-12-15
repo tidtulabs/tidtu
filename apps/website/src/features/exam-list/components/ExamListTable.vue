@@ -113,7 +113,7 @@ watch(
               <div
                 role="button"
                 :aria-label="`Tải xuống ${row.original.examTitle}`"
-                title="Tải xuống đề thi"
+                title="Tải xuống"
                 @click.stop="emit('download', row.original)"
                 class="p-1 rounded-md text-primary/80 hover:text-primary transition-colors cursor-pointer shrink-0"
               >
@@ -225,7 +225,7 @@ watch(
       </template>
 
       <template v-else>
-        <div class="p-8 text-center text-muted-foreground text-sm">Không có dữ liệu đề thi</div>
+        <div class="p-8 text-center text-muted-foreground text-sm">Không có dữ liệu</div>
       </template>
     </div>
 
@@ -289,7 +289,7 @@ watch(
                     <div
                       role="button"
                       :aria-label="`Tải xuống ${row.original.examTitle}`"
-                      title="Tải xuống đề thi"
+                      title="Tải xuống"
                       @click="emit('download', row.original)"
                     >
                       <IconLoader3
@@ -360,7 +360,7 @@ watch(
                   :colspan="table.getVisibleFlatColumns().length || table.getAllColumns().length"
                   class="h-32 text-center text-muted-foreground"
                 >
-                  Không có dữ liệu đề thi
+                  Không có dữ liệu
                 </TableCell>
               </TableRow>
             </template>

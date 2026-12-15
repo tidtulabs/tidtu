@@ -19,20 +19,20 @@ useHead({
     {
       name: "description",
       content:
-        "Tiện ích DTU: tra cứu danh sách thi DTU, danh sach thi DTU, đề thi Phòng Đào tạo Duy Tân (PDAOTAO, phong dao tao DTU) và đánh giá giảng viên Đại học Duy Tân.",
+        "Tiện ích DTU: tra cứu danh sách thi DTU, danh sach thi DTU từ Phòng Đào tạo Duy Tân (PDAOTAO, phong dao tao DTU) và đánh giá giảng viên Đại học Duy Tân.",
     },
     { property: "og:title", content: "TIDTU - Tiện ích DTU" },
     {
       property: "og:description",
       content:
-        "Tra cứu danh sách thi DTU, đề thi Phòng Đào tạo Duy Tân (pdaotao) và đánh giá giảng viên Đại học Duy Tân.",
+        "Tra cứu danh sách thi DTU từ Phòng Đào tạo Duy Tân (pdaotao) và đánh giá giảng viên Đại học Duy Tân.",
     },
     { property: "og:url", content: "https://tidtu.pages.dev/" },
     { name: "twitter:title", content: "TIDTU - Tiện ích DTU" },
     {
       name: "twitter:description",
       content:
-        "Tra cứu danh sách thi DTU, đề thi Phòng Đào tạo Duy Tân (pdaotao) và đánh giá giảng viên.",
+        "Tra cứu danh sách thi DTU từ Phòng Đào tạo Duy Tân (pdaotao) và đánh giá giảng viên.",
     },
   ],
   link: [{ rel: "canonical", href: "https://tidtu.pages.dev/" }],

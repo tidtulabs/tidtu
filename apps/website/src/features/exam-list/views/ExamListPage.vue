@@ -5,7 +5,7 @@ import ExamList from "../components/ExamList.vue";
 const pageUrl = "https://tidtu.pages.dev/pdaotao/danh-sach-thi";
 const pageTitle = "Danh sách thi DTU - Phòng Đào tạo Duy Tân | TIDTU";
 const pageDescription =
-  "Tra cứu danh sách thi DTU, danh sach thi DTU từ Phòng Đào tạo Đại học Duy Tân (PDAOTAO). Xem và tải đề thi, tìm nhanh theo môn học, mã thi.";
+  "Tra cứu danh sách thi DTU, danh sach thi DTU từ Phòng Đào tạo Đại học Duy Tân (PDAOTAO). Xem và tải danh sách thi, tìm nhanh theo môn học, mã thi.";
 
 useHead({
   title: pageTitle,
@@ -14,7 +14,7 @@ useHead({
     {
       name: "keywords",
       content:
-        "danh sách thi dtu, pdaotao dtu, phòng đào tạo dtu, phong dao tao dtu, đề thi dtu, danh sach thi dtu",
+        "danh sách thi dtu, pdaotao dtu, phongdaotao dtu, phong dao tao dtu, phòng đào tạo dtu, danh sach thi dtu",
     },
     { property: "og:title", content: pageTitle },
     { property: "og:description", content: pageDescription },
@@ -76,10 +76,10 @@ useHead({
         mainEntity: [
           {
             "@type": "Question",
-            name: "Không tìm thấy đề thi thì phải làm sao?",
+            name: "Không tìm thấy danh sách thi thì phải làm sao?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: 'Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể bật "Tải tất cả" để tải thêm danh sách đề thi, sau đó tìm lại theo mã môn hoặc tên môn.',
+              text: 'Danh sách thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể bật "Tải tất cả" để tải thêm danh sách thi, sau đó tìm lại theo mã môn hoặc tên môn.',
             },
           },
           {
@@ -121,13 +121,13 @@ useHead({
         <dl class="mt-3 space-y-4 sm:mt-4 sm:space-y-5">
           <div>
             <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
-              Không tìm thấy đề thi thì phải làm sao?
+              Không tìm thấy danh sách thi thì phải làm sao?
             </dt>
             <dd
               class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
             >
-              Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể
-              bật "Tải tất cả" để tải thêm danh sách đề thi, sau đó tìm lại theo mã môn hoặc tên
+              Danh sách thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn
+              có thể bật "Tải tất cả" để tải thêm danh sách thi, sau đó tìm lại theo mã môn hoặc tên
               môn.
             </dd>
           </div>

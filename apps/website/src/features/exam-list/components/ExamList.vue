@@ -118,7 +118,7 @@ const columnFilters = shallowRef<ColumnFiltersState>([]);
 const columns: ColumnDef<ExamItem>[] = [
   {
     accessorKey: "examTitle",
-    header: "Tên Đề Thi / Môn Học",
+    header: "Tên môn học",
     cell: ({ row }) => {
       const text = row.getValue("examTitle");
       return h("div", { class: "flex gap-2 items-start min-w-0" }, [
@@ -381,7 +381,7 @@ async function submitBugWithVerification() {
 
     <ExamListPagination
       v-if="showPagination"
-      class="sticky bottom-0 z-10 bg-background/80 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/70 shrink-0"
+      class="sticky bottom-0 z-10 shrink-0 bg-background/85 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/60"
       :table="table"
       :show-pagination="showPagination"
     />
