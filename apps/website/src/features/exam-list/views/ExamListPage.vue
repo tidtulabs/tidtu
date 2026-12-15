@@ -79,7 +79,7 @@ useHead({
             name: "Không tìm thấy đề thi thì phải làm sao?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: 'Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể thử tìm theo mã môn/tên môn, bật "Tải tất cả" để tải thêm nhiều dữ liệu hoặc quay lại sau.',
+              text: 'Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể bật "Tải tất cả" để tải thêm danh sách đề thi, sau đó tìm lại theo mã môn hoặc tên môn.',
             },
           },
           {
@@ -127,8 +127,8 @@ useHead({
               class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
             >
               Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể
-              thử tìm theo mã môn/tên môn, bật "Tải tất cả" để tải thêm nhiều dữ liệu hoặc quay lại
-              sau.
+              bật "Tải tất cả" để tải thêm danh sách đề thi, sau đó tìm lại theo mã môn hoặc tên
+              môn.
             </dd>
           </div>
           <div>

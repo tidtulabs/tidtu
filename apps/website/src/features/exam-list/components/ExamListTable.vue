@@ -145,10 +145,10 @@ watch(
           >
             <div
               v-if="showUploadDateOnMobile === true && row.original.uploadDate"
-              class="inline-flex items-center gap-1.5 leading-none"
+              class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
             >
-              <IconClock class="w-3.5 h-3.5 text-primary/85 shrink-0" />
-              <span class="leading-none text-muted-foreground">{{ row.original.uploadDate }}</span>
+              <IconClock class="h-3.5 w-3.5 shrink-0 text-primary/85" aria-hidden="true" />
+              <span>{{ row.original.uploadDate }}</span>
             </div>
 
             <div
@@ -158,17 +158,18 @@ watch(
                 row.original.uploadDate &&
                 row.original.pagination
               "
-              class="h-3 w-px bg-border/70 shrink-0 self-center"
+              class="hidden h-3 w-px shrink-0 self-center bg-border/70 sm:block"
             ></div>
 
             <div
               v-if="showPageOnMobile === true && row.original.pagination"
-              class="inline-flex items-center gap-1.5 leading-none"
+              class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
             >
-              <IconFileDescription class="w-3.5 h-3.5 text-primary/85 shrink-0" />
-              <span class="leading-none text-muted-foreground"
-                >Trang {{ row.original.pagination }}:{{ row.original.row }}</span
-              >
+              <IconFileDescription
+                class="h-3.5 w-3.5 shrink-0 text-primary/85"
+                aria-hidden="true"
+              />
+              <span>Trang {{ row.original.pagination }}:{{ row.original.row }}</span>
             </div>
           </div>
 
