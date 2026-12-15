@@ -37,7 +37,7 @@ const open = ref(false);
         by ngtuonghy
       </h3>
       <a
-        href="https://github.com/tidtulabs"
+        href="https://github.com/tidtulabs/tidtu"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="GitHub"

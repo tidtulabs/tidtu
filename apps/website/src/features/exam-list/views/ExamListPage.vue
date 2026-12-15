@@ -79,7 +79,7 @@ useHead({
             name: "Không tìm thấy đề thi thì phải làm sao?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: 'Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể thử tìm theo mã môn/tên môn, bật "Tải tất cả" để đồng bộ thêm dữ liệu hoặc quay lại sau.',
+              text: 'Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể thử tìm theo mã môn/tên môn, bật "Tải tất cả" để tải thêm nhiều dữ liệu hoặc quay lại sau.',
             },
           },
           {
@@ -115,9 +115,9 @@ useHead({
     </div>
     <ExamList />
 
-    <section class="shrink-0 px-2 pb-3 pt-3 sm:pt-4">
+    <section class="shrink-0 border-t border-border/60 mx-2 pb-4 pt-5 sm:pb-5 sm:pt-6">
       <div class="max-w-3xl">
-        <h2 class="text-xs font-semibold text-foreground sm:text-sm">Câu hỏi thường gặp</h2>
+        <h2 class="text-sm font-semibold text-foreground sm:text-base">Câu hỏi thường gặp</h2>
         <dl class="mt-3 space-y-4 sm:mt-4 sm:space-y-5">
           <div>
             <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
@@ -127,7 +127,7 @@ useHead({
               class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
             >
               Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể
-              thử tìm theo mã môn/tên môn, bật "Tải tất cả" để đồng bộ thêm dữ liệu hoặc quay lại
+              thử tìm theo mã môn/tên môn, bật "Tải tất cả" để tải thêm nhiều dữ liệu hoặc quay lại
               sau.
             </dd>
           </div>
