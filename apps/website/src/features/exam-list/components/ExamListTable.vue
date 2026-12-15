@@ -304,7 +304,7 @@ watch(
                   <template v-else-if="cell.column.id === 'examTitle'">
                     <div class="flex gap-2 items-start min-w-0">
                       <span
-                        class="font-medium text-foreground break-words md:truncate min-w-0 flex-1"
+                        class="font-medium text-foreground break-words min-w-0 flex-1"
                         :title="cell.getValue() as string"
                       >
                         {{ cell.getValue() as string }}

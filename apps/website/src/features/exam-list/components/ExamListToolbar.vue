@@ -34,7 +34,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="sticky top-14 z-30 flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 px-2 bg-background relative before:absolute before:content-[''] before:left-0 before:right-0 before:bottom-0 before:h-px before:bg-border"
+    class="sticky top-14 z-30 flex flex-col md:flex-row md:items-center justify-between gap-1.5 py-3 px-2 bg-background relative before:absolute before:content-[''] before:inset-x-2 before:bottom-0 before:h-px before:bg-border"
   >
     <div class="relative w-full md:max-w-md min-w-0" data-tour="search-input">
       <Input

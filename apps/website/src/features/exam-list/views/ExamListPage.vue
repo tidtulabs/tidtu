@@ -3,7 +3,7 @@ import { useHead } from "@unhead/vue";
 import ExamList from "../components/ExamList.vue";
 
 const pageUrl = "https://tidtu.pages.dev/pdaotao/danh-sach-thi";
-const pageTitle = "Danh sách thi DTU - Phòng Đào tạo Duy Tân (PDAOTAO) | TIDTU";
+const pageTitle = "Danh sách thi DTU - Phòng Đào tạo Duy Tân | TIDTU";
 const pageDescription =
   "Tra cứu danh sách thi DTU, danh sach thi DTU từ Phòng Đào tạo Đại học Duy Tân (PDAOTAO). Xem và tải đề thi, tìm nhanh theo môn học, mã thi.";
 
@@ -106,37 +106,49 @@ useHead({
 </script>
 <template>
   <div class="flex flex-col flex-1 min-h-0 w-full">
-    <h1 class="sr-only">
-      Danh sách thi DTU - Tra cứu đề thi Phòng Đào tạo (PDAOTAO) Đại học Duy Tân
-    </h1>
+    <div class="shrink-0 px-2 pt-3 pb-2">
+      <h1 class="text-lg font-bold tracking-tight text-foreground sm:text-xl">Danh sách thi</h1>
+      <p class="sr-only">
+        Tiện ích hỗ trợ sinh viên Đại học Duy Tân tra cứu thông tin Phòng Đào tạo (PDAOTAO DTU), gồm
+        danh sách thi DTU.
+      </p>
+    </div>
     <ExamList />
 
-    <section class="shrink-0 px-2 pb-6 pt-4">
+    <section class="shrink-0 px-2 pb-3 pt-3 sm:pt-4">
       <div class="max-w-3xl">
-        <h2 class="text-sm font-semibold text-foreground">Câu hỏi thường gặp</h2>
-        <dl class="mt-4 space-y-5">
+        <h2 class="text-xs font-semibold text-foreground sm:text-sm">Câu hỏi thường gặp</h2>
+        <dl class="mt-3 space-y-4 sm:mt-4 sm:space-y-5">
           <div>
-            <dt class="text-sm font-medium text-foreground">
+            <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
               Không tìm thấy đề thi thì phải làm sao?
             </dt>
-            <dd class="mt-1.5 text-sm leading-6 text-muted-foreground">
+            <dd
+              class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+            >
               Đề thi thường được Phòng Đào tạo cập nhật gần thời điểm thi. Nếu chưa thấy, bạn có thể
               thử tìm theo mã môn/tên môn, bật "Tải tất cả" để đồng bộ thêm dữ liệu hoặc quay lại
               sau.
             </dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-foreground">Danh sách thi DTU lấy từ đâu?</dt>
-            <dd class="mt-1.5 text-sm leading-6 text-muted-foreground">
+            <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
+              Danh sách thi DTU lấy từ đâu?
+            </dt>
+            <dd
+              class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+            >
               Dữ liệu được tổng hợp từ hệ thống Phòng Đào tạo Đại học Duy Tân
               (pdaotao.duytan.edu.vn) để bạn tra cứu thuận tiện hơn.
             </dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-foreground">
+            <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
               Đây có phải trang chính thức của Phòng Đào tạo DTU không?
             </dt>
-            <dd class="mt-1.5 text-sm leading-6 text-muted-foreground">
+            <dd
+              class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+            >
               Không. Đây là công cụ tiện ích của TIDTU, hỗ trợ tra cứu nhanh hơn. Nguồn chính thức:
               <a
                 class="underline underline-offset-2 hover:text-foreground"

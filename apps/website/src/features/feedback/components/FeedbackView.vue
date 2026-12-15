@@ -172,10 +172,10 @@ async function handleSendAnother() {
 </script>
 
 <template>
-  <div class="max-w-5xl w-full pb-12 px-2">
-    <div class="pt-2 pb-1 mb-6">
-      <h1 class="text-xl md:text-2xl font-bold text-foreground">Góp ý & Báo lỗi</h1>
-      <p class="text-sm text-muted-foreground mt-1">
+  <div class="max-w-5xl w-full pb-6 px-2">
+    <div class="pt-3 pb-2">
+      <h1 class="text-lg font-bold tracking-tight text-foreground sm:text-xl">Góp ý & Báo lỗi</h1>
+      <p class="sr-only">
         Gửi phản hồi để giúp TIDTU cải thiện tiện ích tra cứu danh sách thi DTU.
       </p>
     </div>
