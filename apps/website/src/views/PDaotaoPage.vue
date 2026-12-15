@@ -6,7 +6,7 @@ import { IconBook, IconChevronRight, IconMessageReport } from "@tabler/icons-vue
 const pageUrl = "https://tidtu.pages.dev/pdaotao";
 const pageTitle = "Phòng Đào tạo DTU (PDAOTAO) - Tiện ích tra cứu | TIDTU";
 const pageDescription =
-  "Tiện ích PDAOTAO DTU: tra cứu Phòng Đào tạo Đại học Duy Tân, xem danh sách thi DTU, tìm và tải đề thi nhanh. Hỗ trợ sinh viên DTU tra cứu thông tin pdaotao dễ dàng.";
+  "Tiện ích PDAOTAO DTU: tra cứu Phòng Đào tạo Đại học Duy Tân, xem danh sách thi DTU, tìm và tải danh sách thi nhanh. Hỗ trợ sinh viên DTU tra cứu thông tin pdaotao dễ dàng.";
 
 useHead({
   title: pageTitle,
@@ -15,7 +15,7 @@ useHead({
     {
       name: "keywords",
       content:
-        "pdaotao dtu, phòng đào tạo dtu, phong dao tao dtu, phòng đào tạo đại học duy tân, tiện ích dtu",
+        "pdaotao dtu, phongdaotao dtu, phongdaotao, phòng đào tạo dtu, phong dao tao dtu, phòng đào tạo đại học duy tân, tiện ích dtu",
     },
     { property: "og:title", content: pageTitle },
     { property: "og:description", content: pageDescription },
@@ -72,15 +72,15 @@ useHead({
             name: "Xem danh sách thi DTU ở đâu?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Bạn có thể vào mục Danh sách thi DTU trên TIDTU để tra cứu danh sách thi theo mã thi, môn học và tải đề thi từ Phòng Đào tạo Duy Tân.",
+              text: "Bạn có thể vào mục Danh sách thi DTU trên TIDTU để tra cứu danh sách thi theo mã thi, môn học và tải danh sách thi từ Phòng Đào tạo Duy Tân.",
             },
           },
           {
             "@type": "Question",
-            name: "Có thể tra cứu đề thi Phòng Đào tạo DTU trên TIDTU không?",
+            name: "Có thể tra cứu danh sách thi Phòng Đào tạo DTU trên TIDTU không?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Có. TIDTU hỗ trợ tra cứu danh sách thi và tải đề thi từ nguồn dữ liệu Phòng Đào tạo Đại học Duy Tân (pdaotao.duytan.edu.vn).",
+              text: "Có. TIDTU hỗ trợ tra cứu danh sách thi và tải danh sách thi từ nguồn dữ liệu Phòng Đào tạo Đại học Duy Tân (pdaotao.duytan.edu.vn).",
             },
           },
           {
@@ -101,7 +101,7 @@ const tools = [
   {
     title: "Danh sách thi DTU",
     description:
-      "Tra cứu danh sách thi từ Phòng Đào tạo Đại học Duy Tân (pdaotao), tìm theo môn học/mã thi và tải đề thi.",
+      "Tra cứu danh sách thi từ Phòng Đào tạo Đại học Duy Tân (pdaotao), tìm theo môn học/mã thi và tải danh sách thi.",
     to: "/pdaotao/danh-sach-thi",
     icon: IconBook,
   },
@@ -119,7 +119,7 @@ const tools = [
     <div class="max-w-3xl">
       <h1 class="text-lg font-bold tracking-tight text-foreground sm:text-xl">Danh sách thi</h1>
       <p class="mt-2 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm">
-        Tra cứu đề thi và gửi góp ý nhanh.
+        Tra cứu danh sách thi và gửi góp ý nhanh.
       </p>
     </div>
 
@@ -184,18 +184,19 @@ const tools = [
               to="/pdaotao/danh-sach-thi"
               >Danh sách thi DTU</RouterLink
             >
-            để tra cứu danh sách thi theo mã thi, môn học và tải đề thi từ Phòng Đào tạo Duy Tân.
+            để tra cứu danh sách thi theo mã thi, môn học và tải danh sách thi từ Phòng Đào tạo Duy
+            Tân.
           </dd>
         </div>
         <div>
           <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
-            Có thể tra cứu đề thi Phòng Đào tạo DTU trên TIDTU không?
+            Có thể tra cứu danh sách thi Phòng Đào tạo DTU trên TIDTU không?
           </dt>
           <dd
             class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
           >
-            Có. TIDTU hỗ trợ tra cứu danh sách thi và tải đề thi từ nguồn dữ liệu Phòng Đào tạo Đại
-            học Duy Tân (pdaotao.duytan.edu.vn).
+            Có. TIDTU hỗ trợ tra cứu danh sách thi và tải danh sách thi từ nguồn dữ liệu Phòng Đào
+            tạo Đại học Duy Tân (pdaotao.duytan.edu.vn).
           </dd>
         </div>
         <div>

@@ -79,13 +79,13 @@ function goTo(value: number) {
 <template>
   <div
     v-if="showPagination && pageCount > 1"
-    class="flex flex-wrap items-center justify-center gap-3 px-3 py-3"
+    class="flex flex-wrap items-center justify-center gap-3 px-3 py-2"
   >
     <!-- Mobile: prev/next + editable page input -->
     <div class="flex md:hidden items-center justify-between w-full gap-0">
       <button
         type="button"
-        class="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-border text-foreground transition-colors hover:bg-muted active:bg-muted disabled:pointer-events-none disabled:opacity-50 shrink-0 px-2.5"
+        class="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-border px-2 text-foreground transition-colors hover:bg-muted active:bg-muted disabled:pointer-events-none disabled:opacity-50 shrink-0"
         :disabled="currentPage <= 1"
         aria-label="Trang trước"
         @click="goTo(currentPage - 1)"
@@ -94,7 +94,7 @@ function goTo(value: number) {
         <span class="text-xs font-medium">Trước</span>
       </button>
 
-      <div class="flex items-center gap-1 text-sm select-none">
+      <div class="flex items-center gap-1 text-xs select-none">
         <input
           type="number"
           inputmode="numeric"
@@ -103,7 +103,7 @@ function goTo(value: number) {
           :value="inputValue"
           :placeholder="String(currentPage)"
           aria-label="Nhập số trang"
-          class="w-10 h-9 rounded-lg border border-border bg-background text-center text-sm font-semibold text-foreground tabular-nums outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          class="h-8 w-9 rounded-md border border-border bg-background text-center text-xs font-semibold text-foreground tabular-nums outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           @input="onInput"
           @keydown="onKeydown"
           @blur="goToPage"
@@ -113,7 +113,7 @@ function goTo(value: number) {
 
       <button
         type="button"
-        class="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-border text-foreground transition-colors hover:bg-muted active:bg-muted disabled:pointer-events-none disabled:opacity-50 shrink-0 px-2.5"
+        class="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-border px-2 text-foreground transition-colors hover:bg-muted active:bg-muted disabled:pointer-events-none disabled:opacity-50 shrink-0"
         :disabled="currentPage >= pageCount"
         aria-label="Trang sau"
         @click="goTo(currentPage + 1)"

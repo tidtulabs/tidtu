@@ -114,7 +114,7 @@ export function useExamListData() {
   const downloadMutation = useMutation({
     mutationFn: async ({ exam }: { exam: ExamItem }) => {
       const match = /ID=(\d+)/.exec(exam.examDetailsUrl);
-      if (!match) throw new Error("Không tìm thấy mã đề thi");
+      if (!match) throw new Error("Không tìm thấy mã");
       const res = await getExamDownloadLink(match[1]);
       return { examRow: exam.row, res };
     },

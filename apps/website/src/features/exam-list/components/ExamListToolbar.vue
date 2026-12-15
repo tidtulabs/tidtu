@@ -96,7 +96,7 @@ const emit = defineEmits<{
               </Label>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Bật để tải tất cả các trang đề thi từ hệ thống trường</p>
+              <p>Bật để tải tất cả danh sách thi</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
