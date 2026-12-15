@@ -1,11 +1,24 @@
 import { ref, watch } from "vue";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
+import { toast } from "vue-sonner";
 import { HttpError } from "../api/httpError";
 import { useExamListQuery, getExamList } from "../api/getExamList";
 import { getExamDownloadLink } from "../api/getExamDownloadLink";
 import { useUpdateStatusPoller } from "../composables/useUpdateStatusPoller";
 import { useErrorToast } from "@/composables/useErrorToast";
 import type { ExamItem } from "../types/exam";
+
+function mergeExamLists(base: ExamItem[], extra: ExamItem[]) {
+  const seen = new Set<string>();
+  const merged: ExamItem[] = [];
+  for (const item of [...base, ...extra]) {
+    const key = `${item.examDetailsUrl}::${item.row}::${item.pagination}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+  }
+  return merged;
+}
 
 export function useExamListData() {
   const errorToast = useErrorToast();
@@ -15,6 +28,9 @@ export function useExamListData() {
   const canSync = ref<boolean>(true);
   const fetchingFlag = ref({ isAuto: false, isFetching: false });
   const downloadingRows = ref<Set<number>>(new Set());
+  const hasNotifiedUpdate = ref(false);
+  const isLoadAllEnabled = ref(false);
+  const shouldReloadAllAfterUpdate = ref(false);
 
   const queryClient = useQueryClient();
   const poller = useUpdateStatusPoller();
@@ -35,13 +51,51 @@ export function useExamListData() {
     () => query.data.value,
     (data) => {
       if (data?.success && data.data) {
-        exams.value = data.data;
         examsFrequency.value = data.data;
+        exams.value = isLoadAllEnabled.value
+          ? mergeExamLists(data.data, examsTotal.value)
+          : data.data;
+
         if (data.meta && "canSync" in data.meta) {
           canSync.value = data.meta.canSync;
         }
-        if (!data.meta.isUpdated && canSync.value) {
-          poller.start();
+
+        const isFresh = data.meta?.isUpdated !== false;
+
+        if (hasNotifiedUpdate.value && isFresh) {
+          hasNotifiedUpdate.value = false;
+          examsTotal.value = [];
+          exams.value = examsFrequency.value;
+          if (shouldReloadAllAfterUpdate.value) {
+            shouldReloadAllAfterUpdate.value = false;
+            void fetchMore(true, { force: true });
+          }
+          toast.success("Đã cập nhật dữ liệu mới");
+          return;
+        }
+
+        if (hasNotifiedUpdate.value && !isFresh) {
+          // Ready signal came, but refetched data is still stale; reset and retry polling.
+          hasNotifiedUpdate.value = false;
+          shouldReloadAllAfterUpdate.value = false;
+        }
+
+        if (!isFresh && canSync.value && !hasNotifiedUpdate.value) {
+          poller.start({
+            onReady: async () => {
+              hasNotifiedUpdate.value = true;
+              shouldReloadAllAfterUpdate.value = isLoadAllEnabled.value;
+              try {
+                await queryClient.invalidateQueries({ queryKey: ["get-exam-list"] });
+              } catch {
+                hasNotifiedUpdate.value = false;
+                shouldReloadAllAfterUpdate.value = false;
+              }
+            },
+            onFailed: () => {
+              // keep silent to avoid noisy UX; next load can retry
+            },
+          });
         }
       }
     },
@@ -121,17 +175,19 @@ export function useExamListData() {
     },
   });
 
-  async function fetchMore(isChecked: boolean) {
+  async function fetchMore(isChecked: boolean, options?: { force?: boolean }) {
+    isLoadAllEnabled.value = isChecked;
+
     if (isChecked) {
-      if (examsTotal.value.length > 0) {
-        exams.value = [...exams.value, ...examsTotal.value];
+      if (!options?.force && examsTotal.value.length > 0) {
+        exams.value = mergeExamLists(examsFrequency.value, examsTotal.value);
       } else {
         fetchingFlag.value.isFetching = true;
         try {
           const res = await fetchMoreMutation.mutateAsync();
           if (res?.data) {
             examsTotal.value = res.data;
-            exams.value = [...exams.value, ...res.data];
+            exams.value = mergeExamLists(examsFrequency.value, res.data);
           }
         } catch {
           errorToast.show("Lỗi", "Đã xảy ra lỗi khi tải thêm dữ liệu");

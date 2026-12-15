@@ -1,66 +1,77 @@
 import { onUnmounted } from "vue";
-import { toast } from "vue-sonner";
-import { checkExamListUpdate } from "../api/getExamList";
-import { submitQuickBugReport } from "@/features/feedback/api/quickBugReport";
+import { checkExamListUpdate, type UpdateStatusResponse } from "../api/getExamList";
 
-const MAX_POLLS = 5;
-const INTERVAL = 60000;
+const POLL_DELAYS_MS = [60000, 120000, 180000, 240000, 300000];
 
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let pollCount = 0;
+let activeHandlers: {
+  onReady?: () => void | Promise<void>;
+  onFailed?: (res: UpdateStatusResponse) => void;
+} | null = null;
+
+function stop() {
+  if (pollTimer) clearTimeout(pollTimer);
+  pollTimer = null;
+  pollCount = 0;
+}
+
+function scheduleNextPoll() {
+  const delay = POLL_DELAYS_MS[pollCount];
+  if (delay == null) {
+    stop();
+    return;
+  }
+  pollTimer = setTimeout(() => void poll(), delay);
+}
 
 async function poll() {
   pollCount++;
-  if (pollCount > MAX_POLLS) {
-    pollTimer = null;
-    return;
-  }
+
   try {
     const res = await checkExamListUpdate();
-    if (res.status === "ready") {
-      pollTimer = null;
-      toast.success("Có dữ liệu mới", {
-        description: "Tải lại trang để sử dụng dữ liệu mới nhất.",
-        duration: Infinity,
-        action: {
-          label: "Tải lại",
-          onClick: () => location.reload(),
-        },
-      });
-    } else if (res.status === "failed") {
-      pollTimer = null;
-      const id = toast.error("Đồng bộ thất bại", {
-        description: "Có lỗi xảy ra khi đồng bộ dữ liệu, vui lòng thử lại sau.",
-        action: {
-          label: "Báo lỗi",
-          onClick: () => {
-            submitQuickBugReport({
-              message: "Đồng bộ dữ liệu kỳ thi thất bại",
-              page: window.location.href,
-              details: JSON.stringify(res),
-            }).catch(() => {});
-          },
-        },
-      });
-      setTimeout(() => toast.dismiss(id), 30000);
-    } else {
-      pollTimer = setTimeout(poll, INTERVAL);
+    if (res.status === "ready" || res.isUpdated) {
+      const handlers = activeHandlers;
+      stop();
+      try {
+        await handlers?.onReady?.();
+      } catch {
+        // ignore handler errors to avoid unhandled rejection
+      }
+      return;
+    }
+
+    if (res.status === "failed") {
+      const handlers = activeHandlers;
+      stop();
+      try {
+        handlers?.onFailed?.(res);
+      } catch {
+        // ignore handler errors
+      }
+      return;
     }
   } catch {
-    pollTimer = setTimeout(poll, INTERVAL);
+    // retry on next scheduled interval
   }
+
+  scheduleNextPoll();
 }
 
 export function useUpdateStatusPoller() {
-  function start() {
+  function start(handlers?: {
+    onReady?: () => void | Promise<void>;
+    onFailed?: (res: UpdateStatusResponse) => void;
+  }) {
     if (pollTimer) return;
-    console.log("Đã phát hiện dữ liệu mới, đang đồng bộ...");
-    pollTimer = setTimeout(poll, INTERVAL);
+    activeHandlers = handlers ?? null;
+    pollCount = 0;
+    scheduleNextPoll();
   }
 
   onUnmounted(() => {
-    if (pollTimer) clearTimeout(pollTimer);
+    stop();
   });
 
-  return { start };
+  return { start, stop };
 }
