@@ -15,6 +15,7 @@
 		"deploy": "pnpm run build && wrangler pages deploy ./dist"
 	},
 	"dependencies": {
+		"@microsoft/clarity": "^1.0.2",
 		"@tabler/icons-vue": "^3.44.0",
 		"@tailwindcss/vite": "^4.3.2",
 		"@tanstack/match-sorter-utils": "^8.19.4",

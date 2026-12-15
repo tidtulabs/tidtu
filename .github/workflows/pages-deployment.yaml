@@ -32,6 +32,7 @@ jobs:
           VITE_GATEWAY_SERVICE: ${{ vars.VITE_GATEWAY_SERVICE }}
           VITE_CACHE_SERVICE: ${{ vars.VITE_CACHE_SERVICE }}
           VITE_TURNSTILE_SITEKEY: ${{ vars.VITE_TURNSTILE_SITEKEY}}
+          VITE_CLARITY_PROJECT_ID: ${{ vars.VITE_CLARITY_PROJECT_ID }}
         run: pnpm --filter website run build
       - name: Publish
         uses: cloudflare/wrangler-action@v3

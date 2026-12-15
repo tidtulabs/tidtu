@@ -315,9 +315,7 @@ async function submitBugWithVerification() {
     </template>
     <template v-else>
       <p class="text-destructive text-2xl sm:text-3xl">Có lỗi xảy ra</p>
-      <p class="text-muted-foreground text-sm max-w-md break-words">
-        {{ bugReportContext.message || "Vui lòng thử lại sau!" }}
-      </p>
+      <p class="text-muted-foreground text-sm max-w-md break-words">Vui lòng thử lại sau!</p>
       <QuickBugButton :context="bugReportContext" />
     </template>
   </div>
