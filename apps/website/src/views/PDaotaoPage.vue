@@ -124,7 +124,7 @@ const tools = [
     </div>
 
     <div class="mt-6 max-w-3xl sm:mt-8">
-      <h2 class="text-xs font-semibold text-foreground sm:text-sm">Công cụ</h2>
+      <h2 class="text-sm font-semibold text-foreground sm:text-base">Công cụ</h2>
       <div
         class="mt-3 divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-background"
       >
@@ -157,8 +157,8 @@ const tools = [
       </div>
     </div>
 
-    <section class="mt-8 max-w-3xl sm:mt-10">
-      <h2 class="text-xs font-semibold text-foreground sm:text-sm">Câu hỏi thường gặp</h2>
+    <section class="mt-8 max-w-3xl border-t border-border/60 pt-5 sm:mt-10 sm:pt-6">
+      <h2 class="text-sm font-semibold text-foreground sm:text-base">Câu hỏi thường gặp</h2>
       <dl class="mt-3 space-y-4 sm:mt-4 sm:space-y-5">
         <div>
           <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
