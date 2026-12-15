@@ -115,19 +115,16 @@ const tools = [
 </script>
 
 <template>
-  <div class="w-full min-w-0 px-2 py-5 md:py-8">
+  <div class="w-full min-w-0 px-2 pt-5 pb-3 md:pt-8 md:pb-4">
     <div class="max-w-3xl">
-      <h1 class="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-        Phòng Đào tạo DTU (PDAOTAO)
-      </h1>
-      <p class="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
-        Tiện ích hỗ trợ sinh viên Đại học Duy Tân tra cứu thông tin Phòng Đào tạo (PDAOTAO DTU), gồm
-        danh sách thi DTU và kênh góp ý/báo lỗi.
+      <h1 class="text-lg font-bold tracking-tight text-foreground sm:text-xl">Danh sách thi</h1>
+      <p class="mt-2 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm">
+        Tra cứu đề thi và gửi góp ý nhanh.
       </p>
     </div>
 
-    <div class="mt-8 max-w-3xl">
-      <h2 class="text-sm font-semibold text-foreground">Công cụ</h2>
+    <div class="mt-6 max-w-3xl sm:mt-8">
+      <h2 class="text-xs font-semibold text-foreground sm:text-sm">Công cụ</h2>
       <div
         class="mt-3 divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-background"
       >
@@ -144,11 +141,11 @@ const tools = [
           </div>
           <div class="min-w-0 flex-1">
             <p
-              class="text-sm font-semibold text-foreground transition-colors group-hover:text-primary"
+              class="text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary sm:text-sm"
             >
               {{ tool.title }}
             </p>
-            <p class="mt-1 text-sm leading-6 text-muted-foreground">
+            <p class="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
               {{ tool.description }}
             </p>
           </div>
@@ -160,19 +157,27 @@ const tools = [
       </div>
     </div>
 
-    <section class="mt-10 max-w-3xl">
-      <h2 class="text-sm font-semibold text-foreground">Câu hỏi thường gặp</h2>
-      <dl class="mt-4 space-y-5">
+    <section class="mt-8 max-w-3xl sm:mt-10">
+      <h2 class="text-xs font-semibold text-foreground sm:text-sm">Câu hỏi thường gặp</h2>
+      <dl class="mt-3 space-y-4 sm:mt-4 sm:space-y-5">
         <div>
-          <dt class="text-sm font-medium text-foreground">PDAOTAO DTU là gì?</dt>
-          <dd class="mt-1 text-sm leading-6 text-muted-foreground">
+          <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
+            PDAOTAO DTU là gì?
+          </dt>
+          <dd
+            class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+          >
             PDAOTAO DTU là hệ thống Phòng Đào tạo Đại học Duy Tân. TIDTU là tiện ích hỗ trợ sinh
             viên tra cứu thông tin từ Phòng Đào tạo DTU nhanh hơn.
           </dd>
         </div>
         <div>
-          <dt class="text-sm font-medium text-foreground">Xem danh sách thi DTU ở đâu?</dt>
-          <dd class="mt-1 text-sm leading-6 text-muted-foreground">
+          <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
+            Xem danh sách thi DTU ở đâu?
+          </dt>
+          <dd
+            class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+          >
             Vào mục
             <RouterLink
               class="underline underline-offset-2 hover:text-foreground"
@@ -183,19 +188,23 @@ const tools = [
           </dd>
         </div>
         <div>
-          <dt class="text-sm font-medium text-foreground">
+          <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
             Có thể tra cứu đề thi Phòng Đào tạo DTU trên TIDTU không?
           </dt>
-          <dd class="mt-1 text-sm leading-6 text-muted-foreground">
+          <dd
+            class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+          >
             Có. TIDTU hỗ trợ tra cứu danh sách thi và tải đề thi từ nguồn dữ liệu Phòng Đào tạo Đại
             học Duy Tân (pdaotao.duytan.edu.vn).
           </dd>
         </div>
         <div>
-          <dt class="text-sm font-medium text-foreground">
+          <dt class="text-[13px] font-medium leading-5 text-foreground sm:text-sm">
             TIDTU có phải trang chính thức của Phòng Đào tạo DTU không?
           </dt>
-          <dd class="mt-1 text-sm leading-6 text-muted-foreground">
+          <dd
+            class="mt-1 text-xs leading-5 text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-6"
+          >
             Không. TIDTU là công cụ tiện ích hỗ trợ sinh viên, không phải website chính thức của
             Phòng Đào tạo Đại học Duy Tân.
           </dd>
@@ -203,7 +212,7 @@ const tools = [
       </dl>
     </section>
 
-    <p class="mt-10 max-w-3xl text-xs leading-5 text-muted-foreground">
+    <p class="mt-8 max-w-3xl text-xs leading-5 text-muted-foreground sm:mt-10">
       Nguồn chính thức:
       <a
         class="underline underline-offset-2 hover:text-foreground"

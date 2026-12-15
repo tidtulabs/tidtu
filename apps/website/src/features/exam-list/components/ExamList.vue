@@ -310,12 +310,14 @@ async function submitBugWithVerification() {
     class="flex-1 flex flex-col items-center justify-center gap-4 px-4 py-16 text-center"
   >
     <template v-if="(error as any)?.status === 429">
-      <p class="text-destructive text-3xl">Quá nhiều yêu cầu</p>
+      <p class="text-destructive text-2xl sm:text-3xl">Quá nhiều yêu cầu</p>
       <p class="text-muted-foreground text-sm">Vui lòng thử lại sau!</p>
     </template>
     <template v-else>
-      <p class="text-destructive text-3xl">Có lỗi xảy ra</p>
-      <p class="text-muted-foreground text-sm">Vui lòng thử lại sau!</p>
+      <p class="text-destructive text-2xl sm:text-3xl">Có lỗi xảy ra</p>
+      <p class="text-muted-foreground text-sm max-w-md break-words">
+        {{ bugReportContext.message || "Vui lòng thử lại sau!" }}
+      </p>
       <QuickBugButton :context="bugReportContext" />
     </template>
   </div>
