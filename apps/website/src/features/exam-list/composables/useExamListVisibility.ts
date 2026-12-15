@@ -15,11 +15,8 @@ export function useExamListVisibility() {
     page: true,
   });
 
-  const showUploadDateOnMobile = useLocalStorage(
-    "examlist:showUploadDateOnMobile",
-    isDesktop.value,
-  );
-  const showPageOnMobile = useLocalStorage("examlist:showPageOnMobile", isDesktop.value);
+  const showUploadDateOnMobile = useLocalStorage("examlist:showUploadDateOnMobile", true);
+  const showPageOnMobile = useLocalStorage("examlist:showPageOnMobile", true);
   const showPagination = useLocalStorage("examlist:showPagination", isDesktop.value);
 
   function toggleUploadDate(checked: boolean) {
