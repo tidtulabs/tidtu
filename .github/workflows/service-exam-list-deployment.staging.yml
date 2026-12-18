@@ -23,6 +23,8 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Build workspace dependencies
+        run: pnpm --filter logger run build && pnpm --filter db-tidtu-v2 run build
       - name: Build service-exam-list
         run: pnpm --filter service-exam-list run build
       - name: Deploy to Render
