@@ -1,0 +1,10 @@
+{
+  "skills": {
+    "drizzle": {
+      "computedHash": "c91331769b0cf9a9f5592d9ea5cf0998fdfcd81c4ed1fb0d8784ada819a797e9",
+      "source": "../../node_modules/.pnpm/drizzle-kit@1.0.0-rc.6/node_modules/drizzle-kit/skills",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}

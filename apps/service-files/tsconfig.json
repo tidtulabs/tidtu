@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "lib": ["es2022"],
+    "types": [
+      "node",
+      "@cloudflare/workers-types"
+    ],
+    "baseUrl": "./src",
+    "paths": {
+      "@controllers/*": ["controllers/*"],
+      "@services/*": ["services/*"],
+      "@routes/*": ["routes/*"],
+      "@db/*": ["db/*"],
+      "@lib/*": ["lib/*"],
+      "@helpers/*": ["helpers/*"],
+      "@storage/*": ["storage/*"]
+    },
+    "outDir": "./dist"
+  },
+  "include": ["./src/**/*.ts"]
+}

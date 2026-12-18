@@ -49,3 +49,4 @@ dist/
 .codegraph
 .codex
 .agents
+.localdata

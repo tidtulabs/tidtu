@@ -1,4 +1,8 @@
 CACHE_SERVICE_API=http://localhost:3000
 SYNCER_SERVICE_API=http://localhost:4010
+EXAM_LIST_SYNC_API=http://localhost:4011
+EXAM_FILES_SYNC_API=http://localhost:4012
+EXAM_LIST_INTERNAL_API_TOKEN=ngtuonghy-exam-list
+EXAM_FILES_INTERNAL_API_TOKEN=ngtuonghy-exam-files
 SYNCER_API_TOKEN=ngtuonghy
 NODE_ENV=dev
