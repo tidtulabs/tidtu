@@ -1,0 +1,41 @@
+{
+  "name": "db-tidtu-v2",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/db/schema.d.ts",
+      "default": "./dist/db/schema.js"
+    },
+    "./schema": {
+      "types": "./dist/db/schema.d.ts",
+      "default": "./dist/db/schema.js"
+    },
+    "./proxy": {
+      "types": "./dist/db/proxy.d.ts",
+      "default": "./dist/db/proxy.js"
+    }
+  },
+  "main": "./dist/db/schema.js",
+  "types": "./dist/db/schema.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node ./scripts/migrate-local.mjs",
+    "db:migrate:remote": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:pull": "drizzle-kit pull",
+    "db:studio": "drizzle-kit studio",
+    "db:del1": "node ./scripts/delete-first-exam-catalog.local.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "miniflare": "^4.20260710.0",
+    "tsx": "^4.23.16",
+    "wrangler": "^4.111.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6"
+  }
+}

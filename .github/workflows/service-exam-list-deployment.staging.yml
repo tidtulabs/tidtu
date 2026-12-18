@@ -1,0 +1,32 @@
+name: Deploy service-exam-list to Render (staging)
+on:
+  push:
+    branches:
+      - staging
+    paths:
+      - 'apps/service-exam-list/**'
+      - '.github/workflows/service-exam-list-deployment.staging.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Build service-exam-list
+        run: pnpm --filter service-exam-list run build
+      - name: Deploy to Render
+        uses: johnbeynon/render-deploy-action@v0.0.8
+        with:
+          service-id: ${{ secrets.RENDER_SERVICE_EXAM_LIST_STAGING_SERVICE_ID }}
+          api-key: ${{ secrets.RENDER_API_KEY }}

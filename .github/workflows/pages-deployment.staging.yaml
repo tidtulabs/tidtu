@@ -1,0 +1,40 @@
+name: Deploy to Cloudflare Pages (staging)
+on:
+  push:
+    branches:
+      - staging
+    paths:
+      - 'apps/website/**'
+      - '.github/workflows/pages-deployment.staging.yaml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Run build
+        env:
+          VITE_GATEWAY_SERVICE: ${{ vars.VITE_GATEWAY_SERVICE_STAGING || vars.VITE_GATEWAY_SERVICE }}
+          VITE_TURNSTILE_SITEKEY: ${{ vars.VITE_TURNSTILE_SITEKEY_STAGING || vars.VITE_TURNSTILE_SITEKEY }}
+          VITE_CLARITY_PROJECT_ID: ${{ vars.VITE_CLARITY_PROJECT_ID_STAGING || vars.VITE_CLARITY_PROJECT_ID }}
+        run: pnpm --filter website run build
+      - name: Publish
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/website/dist --project-name=tidtu-website --branch=staging

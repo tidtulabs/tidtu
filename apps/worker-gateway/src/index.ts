@@ -7,8 +7,15 @@ const app = new Hono<{
   Variables: {
     deviceId: string;
     isNewDevice: boolean;
+    examApiVersion: "v1" | "v2";
   };
 }>();
+
+const EXAM_DOWNLOAD_PATH = /^\/api\/(v1|v2)\/pdaotao\/exams\/[^/]+\/download\/?$/;
+
+function resolveExamApiVersion(pathname: string): "v1" | "v2" {
+  return pathname.startsWith("/api/v2/") ? "v2" : "v1";
+}
 
 app.use("*", async (c, next) => {
   const allowedOrigin = c.env.CORS_ORIGIN || "https://tidtu.pages.dev";
@@ -22,29 +29,33 @@ app.use("*", async (c, next) => {
       "Content-Type",
       "Content-Disposition",
       "X-Gateway-Handled-By",
+      "X-API-Version",
     ],
   });
   return corsMiddlewareHandler(c, next);
 });
 
-app.use("/api/v1/pdaotao/exams/*/download", async (c, next) => {
+app.use("*", async (c, next) => {
   if (c.req.method === "OPTIONS") return next();
 
-  const referer = c.req.header("Referer") || "";
-  const origin = c.req.header("Origin") || "";
-  const allowedOrigin = c.env.CORS_ORIGIN || "https://tidtu.pages.dev";
+  const url = new URL(c.req.url);
+  if (EXAM_DOWNLOAD_PATH.test(url.pathname)) {
+    const referer = c.req.header("Referer") || "";
+    const origin = c.req.header("Origin") || "";
+    const allowedOrigin = c.env.CORS_ORIGIN || "https://tidtu.pages.dev";
 
-  const isDev = c.env.NODE_ENV === "dev";
-  const isValidSource =
-    referer.startsWith(allowedOrigin) ||
-    origin === allowedOrigin ||
-    (isDev && (referer.includes("localhost") || origin.includes("localhost")));
+    const isDev = c.env.NODE_ENV === "dev";
+    const isValidSource =
+      referer.startsWith(allowedOrigin) ||
+      origin === allowedOrigin ||
+      (isDev && (referer.includes("localhost") || origin.includes("localhost")));
 
-  if (!isValidSource && !isDev) {
-    return c.json(
-      { error: "Forbidden", message: "Chỉ được phép xem và tải xuống từ trang web chính thức." },
-      403,
-    );
+    if (!isValidSource && !isDev) {
+      return c.json(
+        { error: "Forbidden", message: "Chỉ được phép xem và tải xuống từ trang web chính thức." },
+        403,
+      );
+    }
   }
 
   await next();
@@ -82,9 +93,9 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-// ──────────────────────────────────────────
+// ─────────────────────────────────────────────────────
 // POST /api/v1/feedback
-// ──────────────────────────────────────────
+// ─────────────────────────────────────────────────────
 app.post("/api/v1/feedback", async (c) => {
   const contentType = c.req.header("Content-Type") || "";
   const isMultipart = contentType.includes("multipart/form-data");
@@ -153,11 +164,11 @@ app.post("/api/v1/feedback", async (c) => {
     {
       title: title?.trim()
         ? isBug
-          ? `🐞 ${title.trim()}`
-          : `💡 ${title.trim()}`
+          ? `🐛 ${title.trim()}`
+          : `💬 ${title.trim()}`
         : isBug
-          ? "🐞 Báo cáo lỗi mới"
-          : "💡 Ý kiến góp ý mới",
+          ? "🐛 Báo cáo lỗi mới"
+          : "💬 Góp ý mới",
       description: content.trim(),
       color: isBug ? 0xff4444 : 0x5865f2,
       footer: { text: quick ? "TIDTU Hệ thống" : "TIDTU Feedback" },
@@ -202,6 +213,11 @@ app.all("*", async (c) => {
     return c.json({ error: "No worker clones configured or bound to Gateway" }, 500);
   }
 
+  const url = new URL(c.req.url);
+  const resolvedVersion = resolveExamApiVersion(url.pathname);
+  c.set("examApiVersion", resolvedVersion);
+  c.header("X-API-Version", resolvedVersion);
+
   // Load balancing: pick a random starting index
   const startIndex = Math.floor(Math.random() * clones.length);
   let lastError: any = null;
@@ -213,13 +229,14 @@ app.all("*", async (c) => {
 
     try {
       // Clone the request for this attempt to allow retries
-      const reqClone = c.req.raw.clone();
+      const reqClone = new Request(c.req.url, c.req.raw.clone());
       const response = await clone.fetch(reqClone);
 
       // If response is successful or a normal client error (not 5xx), return it immediately
       if (response.status < 500) {
         // Set custom tracking header on the context response
         c.header("X-Gateway-Handled-By", cloneName);
+        c.header("X-API-Version", resolvedVersion);
 
         // Strip clone's CORS headers to avoid duplicates with Hono's cors middleware
         const headers = new Headers(response.headers);

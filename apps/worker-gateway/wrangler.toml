@@ -33,3 +33,21 @@ namespace_id = "1001"
   [ratelimits.simple]
   limit = 15
   period = 60
+
+[env.staging]
+name = "staging-tidtu-worker-gateway"
+
+[env.staging.vars]
+CORS_ORIGIN = "https://staging.tidtu.pages.dev/"
+
+[[env.staging.services]]
+binding = "CLONE_1"
+service = "staging-worker-pdaotao"
+
+[[env.staging.ratelimits]]
+name = "MY_RATE_LIMITER"
+namespace_id = "1001"
+
+  [env.staging.ratelimits.simple]
+  limit = 15
+  period = 60

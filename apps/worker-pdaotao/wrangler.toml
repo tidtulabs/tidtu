@@ -25,6 +25,8 @@ enabled = true
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "https://cache-service-p6ko.onrender.com"
 SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
+EXAM_LIST_SYNC_API = "http://localhost:3000"
+EXAM_FILES_SYNC_API = "http://localhost:4010"
 
 # Bind the Workers AI model catalog. Run machine learning models, powered by serverless GPUs, on Cloudflare’s global network
 # Docs: https://developers.cloudflare.com/workers/wrangler/configuration/#workers-ai
@@ -47,6 +49,11 @@ SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
 binding = "DB"
 database_name = "tidtu-db"
 database_id = "8b869b74-4a7d-4804-ad82-c407e2edfeb0"
+
+[[d1_databases]]
+binding = "TIDTU_DB_V2"
+database_name = "tidtu-db-v2"
+database_id = "65f3ced5-43a4-4dd9-9626-f3e7ab148549"
 
 # Bind a dispatch namespace. Use Workers for Platforms to deploy serverless functions programmatically on behalf of your customers.
 # Docs: https://developers.cloudflare.com/workers/wrangler/configuration/#dispatch-namespace-bindings-workers-for-platforms
@@ -79,7 +86,10 @@ database_id = "8b869b74-4a7d-4804-ad82-c407e2edfeb0"
 [[kv_namespaces]]
 binding = "CACHE_TIDTU"
 id = "870366651c214fde9712a9c26d1b2b23"
-preview_id = "e005913ce4b04361815155aed5a3e2dc"
+
+[[kv_namespaces]]
+binding = "TIDTU_KV_V2"
+id = "bf4008700aa1427dbcc51f5f2e7b8edc"
 
 # [[kv_namespaces]]
 # binding = "assets"
@@ -96,6 +106,10 @@ preview_id = "e005913ce4b04361815155aed5a3e2dc"
 [[r2_buckets]]
 binding = "TIDTU_FILES"
 bucket_name = "tidtu-files"
+
+[[r2_buckets]]
+binding = "TIDTU_FILES_V2"
+bucket_name = "tidtu-files-v2"
 
 # Bind another Worker service. Use this binding to call another Worker without network overhead.
 # Docs: https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
@@ -115,21 +129,35 @@ name = "worker-pdaotao-2"
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "https://cache-service-p6ko.onrender.com"
 SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
+EXAM_LIST_SYNC_API = "http://localhost:3000"
+EXAM_FILES_SYNC_API = "http://localhost:4010"
 
 [[env.clone2.kv_namespaces]]
 binding = "CACHE_TIDTU"
 id = "870366651c214fde9712a9c26d1b2b23"
-preview_id = "e005913ce4b04361815155aed5a3e2dc"
+
+[[env.clone2.kv_namespaces]]
+binding = "TIDTU_KV_V2"
+id = "bf4008700aa1427dbcc51f5f2e7b8edc"
 
 [[env.clone2.r2_buckets]]
 binding = "TIDTU_FILES"
 bucket_name = "tidtu-files"
+
+[[env.clone2.r2_buckets]]
+binding = "TIDTU_FILES_V2"
+bucket_name = "tidtu-files-v2"
 
 
 [[env.clone2.d1_databases]]
 binding = "DB"
 database_name = "tidtu-db"
 database_id = "8b869b74-4a7d-4804-ad82-c407e2edfeb0"
+
+[[env.clone2.d1_databases]]
+binding = "TIDTU_DB_V2"
+database_name = "tidtu-db-v2"
+database_id = "65f3ced5-43a4-4dd9-9626-f3e7ab148549"
 
 
 [env.clone3]
@@ -139,19 +167,67 @@ name = "worker-pdaotao-3"
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "https://cache-service-p6ko.onrender.com"
 SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
+EXAM_LIST_SYNC_API = "http://localhost:3000"
+EXAM_FILES_SYNC_API = "http://localhost:4010"
 
 [[env.clone3.kv_namespaces]]
 binding = "CACHE_TIDTU"
 id = "870366651c214fde9712a9c26d1b2b23"
-preview_id = "e005913ce4b04361815155aed5a3e2dc"
+
+[[env.clone3.kv_namespaces]]
+binding = "TIDTU_KV_V2"
+id = "bf4008700aa1427dbcc51f5f2e7b8edc"
 
 [[env.clone3.r2_buckets]]
 binding = "TIDTU_FILES"
 bucket_name = "tidtu-files"
+
+[[env.clone3.r2_buckets]]
+binding = "TIDTU_FILES_V2"
+bucket_name = "tidtu-files-v2"
 
 [[env.clone3.d1_databases]]
 binding = "DB"
 database_name = "tidtu-db"
 database_id = "8b869b74-4a7d-4804-ad82-c407e2edfeb0"
 
+[[env.clone3.d1_databases]]
+binding = "TIDTU_DB_V2"
+database_name = "tidtu-db-v2"
+database_id = "65f3ced5-43a4-4dd9-9626-f3e7ab148549"
 
+[env.staging]
+name = "staging-worker-pdaotao"
+
+[env.staging.vars]
+CORS_ORIGIN = "https://tidtu.pages.dev"
+CACHE_SERVICE_API = "http://localhost:3000"
+SYNCER_SERVICE_API = "http://localhost:4010"
+EXAM_FILES_SYNC_API = "https://staging-service-files.onrender.com"
+EXAM_LIST_SYNC_API = "https://staging-service-exam-list.onrender.com"
+
+[[env.staging.kv_namespaces]]
+binding = "CACHE_TIDTU"
+id = "7c08adac22b245f598737ec2db26694d"
+
+[[env.staging.kv_namespaces]]
+binding = "TIDTU_KV_V2"
+id = "0ad8e0e88193453e8a7c57558592a551"
+
+[[env.staging.r2_buckets]]
+binding = "TIDTU_FILES"
+bucket_name = "staging-tidtu-files-v2"
+
+[[env.staging.r2_buckets]]
+binding = "TIDTU_FILES_V2"
+bucket_name = "staging-tidtu-files-v2"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "staging-tidtu-db-v2"
+database_id = "d2f67e51-c1cb-439d-8e0e-6dca90d90e2b"
+
+[[env.staging.d1_databases]]
+binding = "TIDTU_DB_V2"
+database_name = "staging-tidtu-db-v2"
+database_id = "d2f67e51-c1cb-439d-8e0e-6dca90d90e2b"

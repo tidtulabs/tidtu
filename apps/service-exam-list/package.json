@@ -1,0 +1,42 @@
+{
+	"name": "service-exam-list",
+	"version": "0.0.1",
+	"description": "",
+	"main": "./dist/server.js",
+	"scripts": {
+		"clean": "rimraf dist",
+		"build": "pnpm run clean && tsc && tsc-alias",
+		"start": "node dist/server.js",
+		"predev": "npx kill-port 4011",
+		"dev": "tsx watch -r tsconfig-paths/register src/server.ts",
+		"dev:remote": "cross-env NODE_ENV=production tsx watch -r tsconfig-paths/register src/server.ts"
+	},
+	"keywords": [],
+	"author": "ngtuonghy",
+	"license": "ISC",
+	"dependencies": {
+		"@hono/node-server": "^1.13.7",
+		"axios": "^1.7.9",
+		"cheerio": "^1.0.0",
+		"cloudflare": "^3.5.0",
+		"db-tidtu-v2": "workspace:*",
+		"dotenv": "^16.4.7",
+		"drizzle-orm": "1.0.0-rc.6",
+		"hono": "^4.6.15",
+		"logger": "workspace:*"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20260714.1",
+		"@types/node": "^22.10.2",
+		"concurrently": "^9.1.1",
+		"cross-env": "^10.1.0",
+		"miniflare": "^4.20260710.0",
+		"rimraf": "^6.0.1",
+		"ts-node": "^10.9.2",
+		"ts-node-dev": "^2.0.0",
+		"tsc-alias": "^1.8.10",
+		"tsconfig-paths": "^4.2.0",
+		"tsx": "^4.23.16",
+		"typescript": "^5.7.2"
+	}
+}

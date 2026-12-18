@@ -5,7 +5,7 @@ import type { FetchResponse } from "../types/exam";
 
 export const getExamList = async (scope?: "frequency" | "all"): Promise<FetchResponse> => {
   const response = await fetch(
-    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v1/pdaotao/exams${scope === "all" ? "?scope=all" : ""}`,
+    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v2/pdaotao/exams${scope === "all" ? "?scope=all" : ""}`,
     { credentials: "include" },
   );
   if (!response.ok) {
@@ -52,7 +52,7 @@ export type UpdateStatusResponse = {
 
 export const checkExamListUpdate = async (): Promise<UpdateStatusResponse> => {
   const response = await fetch(
-    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v1/pdaotao/exams/status`,
+    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v2/pdaotao/exams/status`,
     { credentials: "include" },
   );
   const json = await response.json();

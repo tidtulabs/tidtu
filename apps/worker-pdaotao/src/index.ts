@@ -1,7 +1,7 @@
 import { Hono, HonoRequest } from "hono";
 import { cors } from "hono/cors";
 import router from "routes";
-import * as response from "utils/response";
+import pdaotaoV2 from "v2/pdaotao.route";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>();
 
@@ -17,5 +17,6 @@ app.use("*", async (c, next) => {
 });
 
 app.route("/api/v1", router);
+app.route("/api/v2/pdaotao", pdaotaoV2);
 
 export default app;

@@ -134,7 +134,7 @@ export const fetchExamDownloadLink = async (c: Context) => {
   }
 
   // 2. Stream file directly from R2 binding (fallback)
-  const r2 = (c.env as any).TIDTU_FILES;
+  const r2 = (c.env as any).TIDTU_FILES_V2;
   if (r2 && r2Key) {
     try {
       const object = await r2.get(r2Key);
