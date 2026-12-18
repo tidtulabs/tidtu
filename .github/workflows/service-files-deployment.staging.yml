@@ -1,0 +1,36 @@
+name: Deploy service-files to Render (staging)
+on:
+  push:
+    branches:
+      - staging
+    paths:
+      - 'packages/logger/**'
+      - 'packages/db-tidtu-v2/**'
+      - 'apps/service-files/**'
+      - '.github/workflows/service-files-deployment.staging.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Build workspace dependencies
+        run: pnpm --filter logger run build && pnpm --filter db-tidtu-v2 run build
+      - name: Build service-files
+        run: pnpm --filter service-files run build
+      - name: Deploy to Render
+        uses: johnbeynon/render-deploy-action@v0.0.8
+        with:
+          service-id: ${{ secrets.RENDER_SERVICE_FILES_STAGING_SERVICE_ID }}
+          api-key: ${{ secrets.RENDER_API_KEY }}

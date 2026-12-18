@@ -25,7 +25,7 @@ export function useExamListData() {
   const exams = ref<ExamItem[]>([]);
   const examsFrequency = ref<ExamItem[]>([]);
   const examsTotal = ref<ExamItem[]>([]);
-  const canSync = ref<boolean>(true);
+  const isSyncAvailable = ref<boolean>(true);
   const fetchingFlag = ref({ isAuto: false, isFetching: false });
   const downloadingRows = ref<Set<number>>(new Set());
   const hasNotifiedUpdate = ref(false);
@@ -56,11 +56,11 @@ export function useExamListData() {
           ? mergeExamLists(data.data, examsTotal.value)
           : data.data;
 
-        if (data.meta && "canSync" in data.meta) {
-          canSync.value = data.meta.canSync;
+        if (data.meta && "isSyncAvailable" in data.meta) {
+          isSyncAvailable.value = data.meta.isSyncAvailable;
         }
 
-        const isFresh = data.meta?.isUpdated !== false;
+        const isFresh = data.meta?.isFresh !== false;
 
         if (hasNotifiedUpdate.value && isFresh) {
           hasNotifiedUpdate.value = false;
@@ -80,7 +80,7 @@ export function useExamListData() {
           shouldReloadAllAfterUpdate.value = false;
         }
 
-        if (!isFresh && canSync.value && !hasNotifiedUpdate.value) {
+        if (!isFresh && isSyncAvailable.value && !hasNotifiedUpdate.value) {
           poller.start({
             onReady: async () => {
               hasNotifiedUpdate.value = true;
@@ -214,6 +214,6 @@ export function useExamListData() {
     downloadingRows,
     fetchMore,
     downloadFile,
-    canSync,
+    isSyncAvailable,
   };
 }

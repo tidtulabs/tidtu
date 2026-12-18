@@ -3,9 +3,9 @@ import { HttpError } from "./httpError";
 import type { QueryConfig } from "@/lib/query";
 import type { FetchResponse } from "../types/exam";
 
-export const getExamList = async (scope?: "frequency" | "all"): Promise<FetchResponse> => {
+export const getExamList = async (view?: "recent" | "all"): Promise<FetchResponse> => {
   const response = await fetch(
-    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v1/pdaotao/exams${scope === "all" ? "?scope=all" : ""}`,
+    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v2/pdaotao/exams${view === "all" ? "?view=all" : "?view=recent"}`,
     { credentials: "include" },
   );
   if (!response.ok) {
@@ -25,10 +25,10 @@ export const getExamList = async (scope?: "frequency" | "all"): Promise<FetchRes
   return response.json();
 };
 
-export const getExamListQueryOptions = (scope?: "frequency" | "all") => {
+export const getExamListQueryOptions = (view?: "recent" | "all") => {
   return queryOptions({
-    queryKey: scope === "all" ? ["get-exam-list", "all"] : ["get-exam-list"],
-    queryFn: () => getExamList(scope),
+    queryKey: view === "all" ? ["get-exam-list", "all"] : ["get-exam-list", "recent"],
+    queryFn: () => getExamList(view),
   });
 };
 
@@ -44,15 +44,24 @@ export function useExamListQuery({ queryConfig = {} }: UseExamListOptions = {}) 
 }
 
 export type UpdateStatusResponse = {
-  isUpdated: boolean;
-  status: "updating" | "ready" | "failed" | null;
-  startedAt: number | null;
-  elapsed: number;
+  isFresh: boolean;
+  overallStatus: "updating" | "ready" | "failed" | "waiting_list" | null;
+  examList: {
+    status: "idle" | "updating" | "ready" | "failed" | null;
+    startedAt: number | null;
+    lastSuccessAt: number | null;
+  };
+  examFiles: {
+    status: "idle" | "updating" | "waiting_list" | "ready" | "failed" | null;
+    startedAt: number | null;
+    lastSuccessAt: number | null;
+  };
+  elapsedMs: number;
 };
 
 export const checkExamListUpdate = async (): Promise<UpdateStatusResponse> => {
   const response = await fetch(
-    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v1/pdaotao/exams/status`,
+    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v2/pdaotao/exams/status`,
     { credentials: "include" },
   );
   const json = await response.json();

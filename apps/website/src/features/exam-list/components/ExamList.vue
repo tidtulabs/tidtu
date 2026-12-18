@@ -66,7 +66,7 @@ const {
   downloadingRows,
   fetchMore,
   downloadFile,
-  canSync,
+  isSyncAvailable,
 } = useExamListData();
 
 const {
@@ -216,7 +216,7 @@ watch(
   { immediate: true },
 );
 const bugReportContext = computed(() => {
-  if (!canSync.value) {
+  if (!isSyncAvailable.value) {
     return {
       message: "Không thể kết nối đến máy chủ Đào tạo (DTU)",
       details:
@@ -321,7 +321,7 @@ async function submitBugWithVerification() {
   </div>
   <div v-else class="flex flex-col flex-1 gap-0 w-full min-h-0 min-w-0">
     <div
-      v-if="!canSync"
+      v-if="!isSyncAvailable"
       class="mx-2 mt-2 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs sm:text-sm flex items-start sm:items-center gap-3 animate-pulse-subtle shrink-0"
     >
       <IconAlertTriangle

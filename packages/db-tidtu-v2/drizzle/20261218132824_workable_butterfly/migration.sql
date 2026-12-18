@@ -1,0 +1,1 @@
+ALTER TABLE `exam_files` DROP COLUMN `file_url`;

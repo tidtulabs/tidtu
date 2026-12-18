@@ -14,6 +14,7 @@ node_modules
 .env.production.local
 .env
 .env.production
+.env.staging
 .dev.var
 # wrangler.toml
 
@@ -49,3 +50,4 @@ dist/
 .codegraph
 .codex
 .agents
+.localdata

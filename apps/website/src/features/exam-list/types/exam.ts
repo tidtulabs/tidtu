@@ -18,9 +18,11 @@ export type FetchResponse = {
   success: boolean;
   data: ExamItem[];
   meta: {
-    currentPagination: string;
-    nextPagination: string;
-    isUpdated: boolean;
-    canSync: boolean;
+    view: "recent" | "all";
+    count: number;
+    totalCount: number;
+    isFresh: boolean;
+    isSyncAvailable: boolean;
+    syncedAt: string | null;
   };
 };

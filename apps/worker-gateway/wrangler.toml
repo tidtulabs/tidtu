@@ -1,4 +1,4 @@
-#:schema node_modules/wrangler/config-schema.json
+﻿#:schema node_modules/wrangler/config-schema.json
 name = "tidtu-worker-gateway"
 main = "src/index.ts"
 compatibility_date = "2024-12-30"
@@ -8,7 +8,8 @@ enabled = true
 
 [vars]
 CORS_ORIGIN = "https://tidtu.pages.dev"
-# TURNSTILE_SECRET_KEY and DISCORD_WEBHOOK_URL are secrets — set via:
+LOG_LEVEL = "warn"
+# TURNSTILE_SECRET_KEY and DISCORD_WEBHOOK_URL are secrets â€” set via:
 #   wrangler secret put TURNSTILE_SECRET_KEY
 #   wrangler secret put DISCORD_WEBHOOK_URL
 
@@ -33,3 +34,23 @@ namespace_id = "1001"
   [ratelimits.simple]
   limit = 15
   period = 60
+
+[env.staging]
+name = "staging-tidtu-worker-gateway"
+
+[env.staging.vars]
+CORS_ORIGIN = "https://staging.tidtu.pages.dev"
+LOG_LEVEL = "info"
+
+[[env.staging.services]]
+binding = "CLONE_1"
+service = "staging-worker-pdaotao"
+
+[[env.staging.ratelimits]]
+name = "MY_RATE_LIMITER"
+namespace_id = "1001"
+
+  [env.staging.ratelimits.simple]
+  limit = 15
+  period = 60
+

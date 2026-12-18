@@ -3,7 +3,7 @@ import { HttpError } from "./httpError";
 
 export async function getExamDownloadLink(id: string) {
   const response = await fetch(
-    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v1/pdaotao/exams/${id}/download`,
+    `${import.meta.env.VITE_GATEWAY_SERVICE}/api/v2/pdaotao/exams/${id}/download`,
     { credentials: "include" },
   );
 

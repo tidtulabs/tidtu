@@ -30,7 +30,7 @@ async function poll() {
 
   try {
     const res = await checkExamListUpdate();
-    if (res.status === "ready" || res.isUpdated) {
+    if (res.overallStatus === "ready" || res.isFresh) {
       const handlers = activeHandlers;
       stop();
       try {
@@ -41,7 +41,7 @@ async function poll() {
       return;
     }
 
-    if (res.status === "failed") {
+    if (res.overallStatus === "failed") {
       const handlers = activeHandlers;
       stop();
       try {

@@ -1,0 +1,14 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "db-tidtu-v2"
+compatibility_date = "2024-12-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tidtu-db-v2"
+database_id = "65f3ced5-43a4-4dd9-9626-f3e7ab148549"
+migrations_dir = "drizzle/migrations"
+
+[[kv_namespaces]]
+binding = "CACHE_TIDTU"
+id = "870366651c214fde9712a9c26d1b2b23"
+preview_id = "e005913ce4b04361815155aed5a3e2dc"

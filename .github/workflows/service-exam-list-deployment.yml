@@ -1,0 +1,37 @@
+name: Deploy service-exam-list to Render
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+    paths:
+      - 'packages/logger/**'
+      - 'packages/db-tidtu-v2/**'
+      - 'apps/service-exam-list/**'
+      - '.github/workflows/service-exam-list-deployment.yml'
+jobs:
+  deploy:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Build workspace dependencies
+        run: pnpm --filter logger run build && pnpm --filter db-tidtu-v2 run build
+      - name: Build service-exam-list
+        run: pnpm --filter service-exam-list run build
+      - name: Deploy to Render
+        uses: johnbeynon/render-deploy-action@v0.0.8
+        with:
+          service-id: ${{ secrets.RENDER_SERVICE_EXAM_LIST_SERVICE_ID }}
+          api-key: ${{ secrets.RENDER_API_KEY }}

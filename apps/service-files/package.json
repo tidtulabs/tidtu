@@ -1,0 +1,44 @@
+{
+  "name": "service-files",
+  "version": "0.0.1",
+  "main": "./dist/server.js",
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "pnpm run clean && tsc && tsc-alias",
+    "start": "node dist/server.js",
+    "predev": "npx kill-port 4012",
+    "dev": "tsx watch -r tsconfig-paths/register src/server.ts",
+    "db:init": "wrangler d1 execute DB --local --config=../../packages/db-tidtu-v2/wrangler.toml --file=../../packages/db-tidtu-v2/migrations/0001_init.sql",
+    "db:init:remote": "wrangler d1 execute DB --remote --config=../../packages/db-tidtu-v2/wrangler.toml --file=../../packages/db-tidtu-v2/migrations/0001_init.sql",
+    "dev:remote": "cross-env NODE_ENV=production tsx watch -r tsconfig-paths/register src/server.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.718.0",
+    "@hono/node-server": "^1.13.7",
+    "@hono/structured-logger": "^1.0.0",
+    "cheerio": "^1.0.0",
+    "cloudflare": "^3.5.0",
+    "cors": "^2.8.5",
+    "db-tidtu-v2": "workspace:*",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "1.0.0-rc.6",
+    "hono": "^4.6.15",
+    "logger": "workspace:*",
+    "mammoth": "^1.9.0",
+    "p-limit": "3.1.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260714.1",
+    "@types/cors": "^2.8.17",
+    "@types/node": "^22.10.2",
+    "cross-env": "^10.1.0",
+    "miniflare": "^4.20260710.0",
+    "rimraf": "^6.0.1",
+    "ts-node-dev": "^2.0.0",
+    "tsc-alias": "^1.8.10",
+    "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.2"
+  }
+}

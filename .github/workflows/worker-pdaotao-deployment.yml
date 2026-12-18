@@ -27,6 +27,8 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Build workspace dependencies
+        run: pnpm --filter db-tidtu-v2 run build
       - name: Build & Deploy Default Worker
         uses: cloudflare/wrangler-action@v3
         with:

@@ -1,14 +1,44 @@
-import { Hono } from "hono";
+﻿import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { getCookie } from "hono/cookie";
+
+type LogLevel = "debug" | "info" | "warn" | "error";
+const LEVEL_WEIGHT: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
+
+function getMinLogLevel(value?: string): number {
+  const key = (value || "info").toLowerCase() as LogLevel;
+  return LEVEL_WEIGHT[key] ?? LEVEL_WEIGHT.info;
+}
+
+function createLogger(env: { LOG_LEVEL?: string } | undefined) {
+  const min = getMinLogLevel(env?.LOG_LEVEL);
+  return {
+    info: (event: string, context: Record<string, unknown> = {}) => {
+      if (min <= LEVEL_WEIGHT.info) console.info(event, context);
+    },
+    warn: (event: string, context: Record<string, unknown> = {}) => {
+      if (min <= LEVEL_WEIGHT.warn) console.warn(event, context);
+    },
+    error: (event: string, context: Record<string, unknown> = {}) => {
+      if (min <= LEVEL_WEIGHT.error) console.error(event, context);
+    },
+  };
+}
 
 const app = new Hono<{
   Bindings: CloudflareBindings;
   Variables: {
     deviceId: string;
     isNewDevice: boolean;
+    examApiVersion: "v1" | "v2";
   };
 }>();
+
+const EXAM_DOWNLOAD_PATH = /^\/api\/(v1|v2)\/pdaotao\/exams\/[^/]+\/download\/?$/;
+
+function resolveExamApiVersion(pathname: string): "v1" | "v2" {
+  return pathname.startsWith("/api/v2/") ? "v2" : "v1";
+}
 
 app.use("*", async (c, next) => {
   const allowedOrigin = c.env.CORS_ORIGIN || "https://tidtu.pages.dev";
@@ -22,29 +52,36 @@ app.use("*", async (c, next) => {
       "Content-Type",
       "Content-Disposition",
       "X-Gateway-Handled-By",
+      "X-API-Version",
     ],
   });
   return corsMiddlewareHandler(c, next);
 });
 
-app.use("/api/v1/pdaotao/exams/*/download", async (c, next) => {
+app.use("*", async (c, next) => {
   if (c.req.method === "OPTIONS") return next();
 
-  const referer = c.req.header("Referer") || "";
-  const origin = c.req.header("Origin") || "";
-  const allowedOrigin = c.env.CORS_ORIGIN || "https://tidtu.pages.dev";
+  const url = new URL(c.req.url);
+  if (EXAM_DOWNLOAD_PATH.test(url.pathname)) {
+    const referer = c.req.header("Referer") || "";
+    const origin = c.req.header("Origin") || "";
+    const allowedOrigin = c.env.CORS_ORIGIN || "https://tidtu.pages.dev";
 
-  const isDev = c.env.NODE_ENV === "dev";
-  const isValidSource =
-    referer.startsWith(allowedOrigin) ||
-    origin === allowedOrigin ||
-    (isDev && (referer.includes("localhost") || origin.includes("localhost")));
+    const isDev = c.env.NODE_ENV === "dev";
+    const isValidSource =
+      referer.startsWith(allowedOrigin) ||
+      origin === allowedOrigin ||
+      (isDev && (referer.includes("localhost") || origin.includes("localhost")));
 
-  if (!isValidSource && !isDev) {
-    return c.json(
-      { error: "Forbidden", message: "Chỉ được phép xem và tải xuống từ trang web chính thức." },
-      403,
-    );
+    if (!isValidSource && !isDev) {
+      return c.json(
+        {
+          error: "Forbidden",
+          message: "Chá»‰ Ä‘Æ°á»£c phÃ©p xem vÃ  táº£i xuá»‘ng tá»« trang web chÃ­nh thá»©c.",
+        },
+        403,
+      );
+    }
   }
 
   await next();
@@ -82,9 +119,9 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-// ──────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // POST /api/v1/feedback
-// ──────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.post("/api/v1/feedback", async (c) => {
   const contentType = c.req.header("Content-Type") || "";
   const isMultipart = contentType.includes("multipart/form-data");
@@ -125,13 +162,13 @@ app.post("/api/v1/feedback", async (c) => {
   }
 
   if (!content?.trim()) {
-    return c.json({ error: "Nội dung không được để trống" }, 400);
+    return c.json({ error: "Ná»™i dung khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng" }, 400);
   }
 
   // Quick auto-reports skip Turnstile (rate limiter still applies)
   if (!quick) {
     if (!turnstileToken) {
-      return c.json({ error: "Thiếu mã xác thực Turnstile" }, 400);
+      return c.json({ error: "Thiáº¿u mÃ£ xÃ¡c thá»±c Turnstile" }, 400);
     }
 
     const turnstileForm = new FormData();
@@ -143,7 +180,7 @@ app.post("/api/v1/feedback", async (c) => {
     });
     const { success: tokenValid } = await verifyRes.json<{ success: boolean }>();
     if (!tokenValid) {
-      return c.json({ error: "Xác thực bảo mật thất bại" }, 400);
+      return c.json({ error: "XÃ¡c thá»±c báº£o máº­t tháº¥t báº¡i" }, 400);
     }
   }
 
@@ -153,14 +190,14 @@ app.post("/api/v1/feedback", async (c) => {
     {
       title: title?.trim()
         ? isBug
-          ? `🐞 ${title.trim()}`
-          : `💡 ${title.trim()}`
+          ? `ðŸ› ${title.trim()}`
+          : `ðŸ’¬ ${title.trim()}`
         : isBug
-          ? "🐞 Báo cáo lỗi mới"
-          : "💡 Ý kiến góp ý mới",
+          ? "ðŸ› BÃ¡o cÃ¡o lá»—i má»›i"
+          : "ðŸ’¬ GÃ³p Ã½ má»›i",
       description: content.trim(),
       color: isBug ? 0xff4444 : 0x5865f2,
-      footer: { text: quick ? "TIDTU Hệ thống" : "TIDTU Feedback" },
+      footer: { text: quick ? "TIDTU Há»‡ thá»‘ng" : "TIDTU Feedback" },
       timestamp: new Date().toISOString(),
     },
   ];
@@ -186,14 +223,19 @@ app.post("/api/v1/feedback", async (c) => {
   });
 
   if (!webhookRes.ok) {
-    console.error("Discord webhook failed:", await webhookRes.text());
-    return c.json({ error: "Không thể gửi feedback, vui lòng thử lại" }, 502);
+    const log = createLogger(c.env as { LOG_LEVEL?: string });
+    log.error("gateway.feedback.discord_failed", {
+      status: webhookRes.status,
+      body: await webhookRes.text(),
+    });
+    return c.json({ error: "KhÃ´ng thá»ƒ gá»­i feedback, vui lÃ²ng thá»­ láº¡i" }, 502);
   }
 
   return c.json({ success: true }, 200);
 });
 
 app.all("*", async (c) => {
+  const log = createLogger(c.env as { LOG_LEVEL?: string });
   const clones = [c.env.CLONE_1, c.env.CLONE_2, c.env.CLONE_3].filter(
     (clone): clone is Fetcher => clone !== undefined,
   );
@@ -202,9 +244,24 @@ app.all("*", async (c) => {
     return c.json({ error: "No worker clones configured or bound to Gateway" }, 500);
   }
 
+  const url = new URL(c.req.url);
+  const resolvedVersion = resolveExamApiVersion(url.pathname);
+  c.set("examApiVersion", resolvedVersion);
+  c.header("X-API-Version", resolvedVersion);
+
   // Load balancing: pick a random starting index
   const startIndex = Math.floor(Math.random() * clones.length);
+  const requestId = c.req.header("cf-ray") || crypto.randomUUID();
   let lastError: any = null;
+
+  log.info("gateway.request.start", {
+    requestId,
+    method: c.req.method,
+    path: url.pathname,
+    version: resolvedVersion,
+    cloneCount: clones.length,
+    startIndex,
+  });
 
   for (let i = 0; i < clones.length; i++) {
     const currentIndex = (startIndex + i) % clones.length;
@@ -212,14 +269,17 @@ app.all("*", async (c) => {
     const cloneName = `CLONE_${currentIndex + 1}`;
 
     try {
+      log.info("gateway.request.forward", { requestId, cloneName, attempt: i + 1 });
       // Clone the request for this attempt to allow retries
-      const reqClone = c.req.raw.clone();
+      const reqClone = new Request(c.req.url, c.req.raw.clone());
       const response = await clone.fetch(reqClone);
 
       // If response is successful or a normal client error (not 5xx), return it immediately
       if (response.status < 500) {
+        log.info("gateway.request.done", { requestId, cloneName, status: response.status });
         // Set custom tracking header on the context response
         c.header("X-Gateway-Handled-By", cloneName);
+        c.header("X-API-Version", resolvedVersion);
 
         // Strip clone's CORS headers to avoid duplicates with Hono's cors middleware
         const headers = new Headers(response.headers);
@@ -244,11 +304,22 @@ app.all("*", async (c) => {
       }
 
       lastError = new Error(`Clone ${cloneName} returned status ${response.status}`);
+      log.warn("gateway.request.clone_5xx", { requestId, cloneName, status: response.status });
     } catch (err: any) {
-      console.error(`Error forwarding to clone ${cloneName}:`, err);
+      log.error("gateway.request.clone_error", {
+        requestId,
+        cloneName,
+        error: err?.message || String(err),
+      });
       lastError = err;
     }
   }
+
+  log.error("gateway.request.failed", {
+    requestId,
+    path: url.pathname,
+    error: lastError?.message || String(lastError),
+  });
 
   return c.json(
     {
