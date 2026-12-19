@@ -419,7 +419,6 @@ async function submitBugWithVerification() {
       class="shrink-0"
       :search="searchInput"
       :is-fetching-all="fetchingFlag.isFetching"
-      :pagination-count="exams[exams.length - 1]?.pagination || 0"
       :total-count="exams.length"
       :filtered-count="filteredRowCount"
       :is-load-all-enabled="isLoadAllEnabled"

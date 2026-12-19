@@ -44,9 +44,9 @@ export const getExamListStatus = async (c: Context) => {
 };
 
 export const invalidateExamListCache = async (c: Context) => {
-  const expectedToken = (c.env as any).WORKER_INTERNAL_API_TOKEN;
+  const expectedToken = (c.env as any).PDAOTAO_INTERNAL_API_TOKEN;
   if (!expectedToken) {
-    return response.serverError(c, "WORKER_INTERNAL_API_TOKEN is not configured");
+    return response.serverError(c, "PDAOTAO_INTERNAL_API_TOKEN is not configured");
   }
 
   const auth = c.req.header("Authorization") || "";

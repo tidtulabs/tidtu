@@ -39,6 +39,7 @@ type SyncStatusSnapshot = {
 const LIST_SYNC_TTL_MS = 5 * 60 * 1000;
 const FILES_SYNC_TTL_MS = 10 * 60 * 1000;
 const EXAM_LIST_CACHE_TTL_SECONDS = 60 * 10;
+const EXAM_LIST_REVALIDATE_TTL_SECONDS = 60;
 
 type ExamListView = "all" | "recent";
 
@@ -129,7 +130,7 @@ async function triggerSync(c: Context) {
     {
       name: "exam-list" as const,
       url: c.env.EXAM_LIST_SYNC_API ? `${c.env.EXAM_LIST_SYNC_API}/api/v2/exam-list/sync` : null,
-      token: (c.env as any).WORKER_INTERNAL_API_TOKEN as string | undefined,
+      token: (c.env as any).EXAM_LIST_INTERNAL_API_TOKEN as string | undefined,
     },
     {
       name: "exam-files" as const,
@@ -229,6 +230,78 @@ async function getExamListRecords(c: Context, view: ExamListView): Promise<ExamL
     .all();
 }
 
+async function shouldTriggerExamListSync(c: Context): Promise<boolean> {
+  const [firstCachedExam, latestExam] = await Promise.all([
+    getFirstCachedExam(c),
+    fetchFirstExamRow(),
+  ]);
+  const isSameAsCached =
+    !!firstCachedExam &&
+    latestExam.title === firstCachedExam.examTitle &&
+    latestExam.time === firstCachedExam.uploadDateRaw;
+
+  if (isSameAsCached) return false;
+
+  const [listSyncStatus, filesSyncStatus] = await Promise.all([
+    getExamListSyncStatus(c),
+    getExamFilesSyncStatus(c),
+  ]);
+  return !isListSyncUpdating(listSyncStatus) && !isFilesSyncBusy(filesSyncStatus);
+}
+
+async function revalidateExamListInBackground(c: Context, view: ExamListView) {
+  const log = createLogger(c.env as { LOG_LEVEL?: string });
+  const kv = (c.env as any).TIDTU_KV_V2 as KVNamespace | undefined;
+  const lockKey = `exam-list:revalidate-lock:${view}`;
+
+  if (!kv) {
+    log.debug("v2.exam-list.revalidate.skipped_no_kv", { view });
+    return;
+  }
+
+  try {
+    const locked = await kv.get(lockKey);
+    if (locked) {
+      log.debug("v2.exam-list.revalidate.throttled", { view, lockKey });
+      return;
+    }
+  } catch (err) {
+    log.warn("v2.exam-list.revalidate.lock_read_failed", {
+      view,
+      lockKey,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    // fail-open: continue revalidate when lock read fails
+  }
+
+  try {
+    await kv.put(lockKey, "1", { expirationTtl: EXAM_LIST_REVALIDATE_TTL_SECONDS });
+  } catch (err) {
+    log.warn("v2.exam-list.revalidate.lock_write_failed", {
+      view,
+      lockKey,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    // fail-open: continue revalidate when lock write fails
+  }
+
+  try {
+    const shouldTrigger = await shouldTriggerExamListSync(c);
+    if (!shouldTrigger) {
+      log.info("v2.exam-list.revalidate.fresh", { view });
+      return;
+    }
+
+    await triggerSync(c);
+    log.info("v2.exam-list.revalidate.sync_triggered", { view });
+  } catch (err) {
+    log.warn("v2.exam-list.revalidate.failed", {
+      view,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 export const getExamListResponse = async (c: Context) => {
   const log = createLogger(c.env as { LOG_LEVEL?: string });
   const view = getExamListView(c);
@@ -248,6 +321,7 @@ export const getExamListResponse = async (c: Context) => {
         typeof (cached as any).meta === "object"
       ) {
         log.info("v2.exam-list.cache_hit", { view, cacheKey });
+        c.executionCtx.waitUntil(revalidateExamListInBackground(c, view));
         return cached as any;
       }
       if (cached) {

@@ -17,7 +17,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const props = defineProps<{
   search: string;
   isFetchingAll: boolean;
-  paginationCount: number;
   totalCount: number;
   filteredCount: number;
   isLoadAllEnabled: boolean;
@@ -99,10 +98,10 @@ function commitPageSize() {
     </div>
 
     <div
-      class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-sm w-full lg:w-auto lg:justify-end lg:flex-nowrap shrink-0"
+      class="flex items-center justify-between gap-1.5 xs:gap-2 sm:gap-4 text-sm w-full lg:w-auto lg:justify-end flex-nowrap max-[359px]:flex-wrap shrink-0"
     >
       <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-3">
-        <div class="order-1 flex items-center gap-3 sm:order-none" data-tour="load-all-toggle">
+        <div class="flex items-center gap-2 sm:gap-3" data-tour="load-all-toggle">
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger class="flex items-center gap-2">
@@ -132,31 +131,38 @@ function commitPageSize() {
             data-tour="pagination-badge"
           >
             <span
-              class="md:hidden flex items-center gap-1.5 bg-muted px-2.5 py-0.5 rounded-full text-[10px] font-semibold border h-6 shrink-0 transition-all duration-300"
+              class="sm:hidden inline-flex items-center gap-1.5 bg-muted px-2.5 py-0.5 rounded-full text-[10px] font-semibold border h-6 shrink-0 transition-all duration-300"
               :class="
                 isFetchingAll
                   ? 'border-primary bg-primary/5 text-primary animate-pulse'
                   : 'border-border text-muted-foreground'
               "
             >
-              <span>{{ paginationCount }}tr</span>
+              <span v-if="search.trim()">{{ filteredCount }}/{{ totalCount }} ds</span>
+              <span v-else>Đã đồng bộ {{ totalCount }} ds</span>
             </span>
             <span
-              class="hidden md:flex items-center gap-1.5 bg-muted px-3 py-1 rounded-full text-xs font-medium border h-7 shrink-0 transition-all duration-300"
+              class="hidden sm:inline-flex items-center gap-1.5 bg-muted px-3 py-1 rounded-full text-xs font-medium border h-7 shrink-0 transition-all duration-300"
               :class="
                 isFetchingAll
                   ? 'border-primary bg-primary/5 text-primary animate-pulse'
                   : 'border-border text-muted-foreground'
               "
             >
-              <span class="lg:hidden">{{ paginationCount }} tr</span>
-              <span class="hidden lg:inline">Đã đồng bộ {{ paginationCount }} trang</span>
+              <span v-if="search.trim()" class="lg:hidden"
+                >{{ filteredCount }}/{{ totalCount }}</span
+              >
+              <span v-else class="lg:hidden">Đã đồng bộ {{ totalCount }} danh sách</span>
+              <span v-if="search.trim()" class="hidden lg:inline"
+                >Hiển thị {{ filteredCount }}/{{ totalCount }} kết quả</span
+              >
+              <span v-else class="hidden lg:inline">Đã đồng bộ {{ totalCount }} danh sách</span>
             </span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-1.5" data-tour="view-options">
+      <div class="flex w-full items-center justify-end gap-1.5 xs:w-auto" data-tour="view-options">
         <div class="relative">
           <button
             type="button"
@@ -251,18 +257,6 @@ function commitPageSize() {
           <IconHelpCircle class="w-4 h-4 text-muted-foreground" />
         </Button>
       </div>
-      <p
-        class="basis-full whitespace-nowrap text-[11px] text-muted-foreground sm:text-xs lg:basis-auto lg:order-first"
-      >
-        <span v-if="search.trim()">
-          Hiển thị
-          <span class="font-semibold tabular-nums text-foreground">{{ filteredCount }}</span
-          >/<span class="tabular-nums text-foreground">{{ totalCount }}</span> kết quả
-        </span>
-        <span v-else>
-          <span class="font-semibold tabular-nums text-foreground">{{ totalCount }}</span> danh sách
-        </span>
-      </p>
     </div>
   </div>
 </template>

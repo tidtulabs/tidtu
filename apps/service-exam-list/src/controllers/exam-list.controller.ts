@@ -12,13 +12,13 @@ const SYNC_TTL_MS = 5 * 60 * 1000;
 const log = logger.child({ component: "exam-list-sync" });
 
 async function invalidateExamListCache(): Promise<void> {
-  const baseUrl = process.env.GATEWAY_API;
+  const baseUrl = process.env.PDAOTAO_GATEWAY_API;
   if (!baseUrl) {
-    log.warn("exam-list.cache.invalidate_skipped_missing_gateway_api");
+    log.warn("exam-list.cache.invalidate_skipped_missing_PDAOTAO_GATEWAY_API");
     return;
   }
 
-  const token = process.env.WORKER_INTERNAL_API_TOKEN;
+  const token = process.env.PDAOTAO_INTERNAL_API_TOKEN;
   const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/v2/pdaotao/exam-list/cache/invalidate`;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);

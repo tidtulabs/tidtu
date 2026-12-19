@@ -77,7 +77,7 @@ app.use("*", async (c, next) => {
       return c.json(
         {
           error: "Forbidden",
-          message: "Chá»‰ Ä‘Æ°á»£c phÃ©p xem vÃ  táº£i xuá»‘ng tá»« trang web chÃ­nh thá»©c.",
+          message: "Chỉ được phép xem và tải xuống từ trang web chính thức.",
         },
         403,
       );
@@ -119,9 +119,9 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ------------------------------------------------------
 // POST /api/v1/feedback
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ------------------------------------------------------
 app.post("/api/v1/feedback", async (c) => {
   const contentType = c.req.header("Content-Type") || "";
   const isMultipart = contentType.includes("multipart/form-data");
@@ -162,13 +162,13 @@ app.post("/api/v1/feedback", async (c) => {
   }
 
   if (!content?.trim()) {
-    return c.json({ error: "Ná»™i dung khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng" }, 400);
+    return c.json({ error: "Nội dung không được để trống" }, 400);
   }
 
   // Quick auto-reports skip Turnstile (rate limiter still applies)
   if (!quick) {
     if (!turnstileToken) {
-      return c.json({ error: "Thiáº¿u mÃ£ xÃ¡c thá»±c Turnstile" }, 400);
+      return c.json({ error: "Thiếu mã xác thực Turnstile" }, 400);
     }
 
     const turnstileForm = new FormData();
@@ -180,7 +180,7 @@ app.post("/api/v1/feedback", async (c) => {
     });
     const { success: tokenValid } = await verifyRes.json<{ success: boolean }>();
     if (!tokenValid) {
-      return c.json({ error: "XÃ¡c thá»±c báº£o máº­t tháº¥t báº¡i" }, 400);
+      return c.json({ error: "Xác thực bảo mật thất bại" }, 400);
     }
   }
 
@@ -190,14 +190,14 @@ app.post("/api/v1/feedback", async (c) => {
     {
       title: title?.trim()
         ? isBug
-          ? `ðŸ› ${title.trim()}`
-          : `ðŸ’¬ ${title.trim()}`
+          ? `🐛 ${title.trim()}`
+          : `💬 ${title.trim()}`
         : isBug
-          ? "ðŸ› BÃ¡o cÃ¡o lá»—i má»›i"
-          : "ðŸ’¬ GÃ³p Ã½ má»›i",
+          ? "🐛 Báo cáo lỗi mới"
+          : "💬 Góp ý mới",
       description: content.trim(),
       color: isBug ? 0xff4444 : 0x5865f2,
-      footer: { text: quick ? "TIDTU Há»‡ thá»‘ng" : "TIDTU Feedback" },
+      footer: { text: quick ? "TIDTU Hệ thống" : "TIDTU Feedback" },
       timestamp: new Date().toISOString(),
     },
   ];
@@ -228,7 +228,7 @@ app.post("/api/v1/feedback", async (c) => {
       status: webhookRes.status,
       body: await webhookRes.text(),
     });
-    return c.json({ error: "KhÃ´ng thá»ƒ gá»­i feedback, vui lÃ²ng thá»­ láº¡i" }, 502);
+    return c.json({ error: "Không thể gửi feedback, vui lòng thử lại" }, 502);
   }
 
   return c.json({ success: true }, 200);
