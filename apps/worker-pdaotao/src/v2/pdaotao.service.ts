@@ -124,23 +124,65 @@ function isFilesSyncBusy(syncStatus: SyncStatusSnapshot | null): boolean {
 }
 
 async function triggerSync(c: Context) {
-  const listSyncUrl = `${c.env.EXAM_LIST_SYNC_API}/api/v2/exam-list/sync`;
-  const filesSyncUrl = `${c.env.EXAM_FILES_SYNC_API}/api/v2/exam-files/sync`;
-  const examListToken = (c.env as any).WORKER_INTERNAL_API_TOKEN;
-  const examFilesToken = (c.env as any).EXAM_FILES_INTERNAL_API_TOKEN;
-  const examListHeaders: Record<string, string> = examListToken
-    ? { Authorization: `Bearer ${examListToken}` }
-    : {};
-  const examFilesHeaders: Record<string, string> = examFilesToken
-    ? { Authorization: `Bearer ${examFilesToken}` }
-    : {};
+  const log = createLogger(c.env as { LOG_LEVEL?: string });
+  const targets = [
+    {
+      name: "exam-list" as const,
+      url: c.env.EXAM_LIST_SYNC_API ? `${c.env.EXAM_LIST_SYNC_API}/api/v2/exam-list/sync` : null,
+      token: (c.env as any).WORKER_INTERNAL_API_TOKEN as string | undefined,
+    },
+    {
+      name: "exam-files" as const,
+      url: c.env.EXAM_FILES_SYNC_API ? `${c.env.EXAM_FILES_SYNC_API}/api/v2/exam-files/sync` : null,
+      token: (c.env as any).EXAM_FILES_INTERNAL_API_TOKEN as string | undefined,
+    },
+  ];
 
-  c.executionCtx.waitUntil(
-    fetch(listSyncUrl, { method: "POST", headers: examListHeaders }).catch(() => {}),
-  );
-  c.executionCtx.waitUntil(
-    fetch(filesSyncUrl, { method: "POST", headers: examFilesHeaders }).catch(() => {}),
-  );
+  const run = async (target: (typeof targets)[number]) => {
+    const startedAt = Date.now();
+
+    if (!target.url) {
+      log.warn("v2.sync.trigger.skipped_missing_url", { target: target.name });
+      return;
+    }
+
+    log.info("v2.sync.trigger.requested", {
+      target: target.name,
+      url: target.url,
+      hasAuthToken: Boolean(target.token),
+    });
+
+    try {
+      const res = await fetch(target.url, {
+        method: "POST",
+        headers: target.token ? { Authorization: `Bearer ${target.token}` } : {},
+      });
+      const body = !res.ok ? (await res.text().catch(() => "")).slice(0, 300) : undefined;
+      const payload = {
+        target: target.name,
+        url: target.url,
+        status: res.status,
+        ok: res.ok,
+        durationMs: Date.now() - startedAt,
+        ...(body ? { body } : {}),
+      };
+
+      if (res.ok) {
+        log.info("v2.sync.trigger.succeeded", payload);
+      } else {
+        log.warn("v2.sync.trigger.failed_response", payload);
+      }
+    } catch (err) {
+      log.warn("v2.sync.trigger.failed", {
+        target: target.name,
+        url: target.url,
+        durationMs: Date.now() - startedAt,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
+
+  c.executionCtx.waitUntil(Promise.allSettled(targets.map(run)).then(() => undefined));
 }
 
 async function getFirstCachedExam(c: Context) {

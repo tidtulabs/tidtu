@@ -22,6 +22,7 @@ enabled = true
 # Note: Use secrets to store sensitive data.
 # - https://developers.cloudflare.com/workers/configuration/secrets/
 [vars]
+NODE_ENV = "prod"
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "https://cache-service-p6ko.onrender.com"
 SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
@@ -127,6 +128,7 @@ bucket_name = "tidtu-files-v2"
 name = "worker-pdaotao-2"
 
 [env.clone2.vars]
+NODE_ENV = "prod"
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "https://cache-service-p6ko.onrender.com"
 SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
@@ -166,6 +168,7 @@ database_id = "65f3ced5-43a4-4dd9-9626-f3e7ab148549"
 name = "worker-pdaotao-3"
 
 [env.clone3.vars]
+NODE_ENV = "prod"
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "https://cache-service-p6ko.onrender.com"
 SYNCER_SERVICE_API = "https://service-syncer.onrender.com"
@@ -203,6 +206,7 @@ database_id = "65f3ced5-43a4-4dd9-9626-f3e7ab148549"
 name = "staging-worker-pdaotao"
 
 [env.staging.vars]
+NODE_ENV = "staging"
 CORS_ORIGIN = "https://tidtu.pages.dev"
 CACHE_SERVICE_API = "http://localhost:3000"
 SYNCER_SERVICE_API = "http://localhost:4010"
