@@ -38,7 +38,7 @@ type SyncStatusSnapshot = {
 
 const LIST_SYNC_TTL_MS = 5 * 60 * 1000;
 const FILES_SYNC_TTL_MS = 10 * 60 * 1000;
-const EXAM_LIST_CACHE_TTL_SECONDS = 60;
+const EXAM_LIST_CACHE_TTL_SECONDS = 60 * 10;
 
 type ExamListView = "all" | "recent";
 
@@ -191,12 +191,33 @@ export const getExamListResponse = async (c: Context) => {
   const log = createLogger(c.env as { LOG_LEVEL?: string });
   const view = getExamListView(c);
   const cacheKey = getExamListCacheKey(view);
-  const kv = (c.env as any).TIDTU_KV_V2;
+  const kv = (c.env as any).TIDTU_KV_V2 as KVNamespace | undefined;
 
-  const cached = await kv?.get(cacheKey, "json").catch(() => null);
-  if (cached) {
-    log.info("v2.exam-list.cache_hit", { view, cacheKey });
-    return cached;
+  if (!kv) {
+    log.debug("v2.exam-list.cache.disabled", { view, cacheKey });
+  } else {
+    try {
+      const cached = await kv.get(cacheKey, "json");
+      if (
+        cached &&
+        typeof cached === "object" &&
+        Array.isArray((cached as any).data) &&
+        (cached as any).meta &&
+        typeof (cached as any).meta === "object"
+      ) {
+        log.info("v2.exam-list.cache_hit", { view, cacheKey });
+        return cached as any;
+      }
+      if (cached) {
+        log.warn("v2.exam-list.cache.invalid_shape", { view, cacheKey });
+      }
+    } catch (err) {
+      log.warn("v2.exam-list.cache.read_failed", {
+        view,
+        cacheKey,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   log.info("v2.exam-list.cache_miss", { view, cacheKey });
@@ -231,9 +252,19 @@ export const getExamListResponse = async (c: Context) => {
           syncedAt: examListMeta?.dateCreated ?? null,
         },
       };
-      await kv
-        ?.put(cacheKey, JSON.stringify(result), { expirationTtl: EXAM_LIST_CACHE_TTL_SECONDS })
-        .catch(() => {});
+      if (kv) {
+        try {
+          await kv.put(cacheKey, JSON.stringify(result), {
+            expirationTtl: EXAM_LIST_CACHE_TTL_SECONDS,
+          });
+        } catch (err) {
+          log.warn("v2.exam-list.cache.write_failed", {
+            view,
+            cacheKey,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
       log.info("v2.exam-list.response", {
         view,
         cache: "miss",
@@ -260,9 +291,19 @@ export const getExamListResponse = async (c: Context) => {
         syncedAt: examListMeta?.dateCreated ?? null,
       },
     };
-    await kv
-      ?.put(cacheKey, JSON.stringify(result), { expirationTtl: EXAM_LIST_CACHE_TTL_SECONDS })
-      .catch(() => {});
+    if (kv) {
+      try {
+        await kv.put(cacheKey, JSON.stringify(result), {
+          expirationTtl: EXAM_LIST_CACHE_TTL_SECONDS,
+        });
+      } catch (err) {
+        log.warn("v2.exam-list.cache.write_failed", {
+          view,
+          cacheKey,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
     log.info("v2.exam-list.response", {
       view,
       cache: "miss",
@@ -323,11 +364,52 @@ export const getExamListStatusResponse = async (c: Context) => {
 
 export const invalidateExamListCache = async (c: Context) => {
   const log = createLogger(c.env as { LOG_LEVEL?: string });
-  const kv = (c.env as any).TIDTU_KV_V2;
+  const kv = (c.env as any).TIDTU_KV_V2 as KVNamespace | undefined;
   const keys = [getExamListCacheKey("recent"), getExamListCacheKey("all")];
 
-  await Promise.all(keys.map((key) => kv?.delete(key).catch(() => {})));
+  if (!kv) {
+    log.debug("v2.exam-list.cache.disabled", { action: "invalidate", keys });
+    return {
+      ok: false,
+      action: "invalidate" as const,
+      reason: "kv_not_configured" as const,
+      keys,
+      deletedKeys: [] as string[],
+      failedKeys: [] as Array<{ key: string; error: string }>,
+    };
+  }
 
-  log.warn("v2.exam-list.cache_invalidated", { keys });
-  return { deletedKeys: keys };
+  const results = await Promise.allSettled(keys.map((key) => kv.delete(key)));
+  const deletedKeys: string[] = [];
+  const failedKeys: Array<{ key: string; error: string }> = [];
+
+  results.forEach((result, index) => {
+    const key = keys[index];
+    if (result.status === "fulfilled") {
+      deletedKeys.push(key);
+      return;
+    }
+
+    const error = result.reason instanceof Error ? result.reason.message : String(result.reason);
+    failedKeys.push({ key, error });
+    log.warn("v2.exam-list.cache.invalidate_failed", { action: "invalidate", key, error });
+  });
+
+  const ok = failedKeys.length === 0;
+  const payload = {
+    ok,
+    action: "invalidate" as const,
+    keys,
+    deletedKeys,
+    failedKeys,
+    ...(ok ? {} : { reason: "partial_failure" as const }),
+  };
+
+  if (ok) {
+    log.info("v2.exam-list.cache_invalidated", payload);
+  } else {
+    log.warn("v2.exam-list.cache.invalidate_partial", payload);
+  }
+
+  return payload;
 };

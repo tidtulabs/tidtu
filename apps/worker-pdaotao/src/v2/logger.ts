@@ -1,4 +1,4 @@
-﻿type LogLevel = "debug" | "info" | "warn" | "error";
+type LogLevel = "debug" | "info" | "warn" | "error";
 
 const LEVEL_WEIGHT: Record<LogLevel, number> = {
   debug: 10,
@@ -13,6 +13,7 @@ function getMinLogLevel(value?: string): number {
 }
 
 export type Logger = {
+  debug: (event: string, context?: Record<string, unknown>) => void;
   info: (event: string, context?: Record<string, unknown>) => void;
   warn: (event: string, context?: Record<string, unknown>) => void;
   error: (event: string, context?: Record<string, unknown>) => void;
@@ -22,6 +23,9 @@ export function createLogger(env: { LOG_LEVEL?: string } | undefined): Logger {
   const min = getMinLogLevel(env?.LOG_LEVEL);
 
   return {
+    debug: (event, context = {}) => {
+      if (min <= LEVEL_WEIGHT.debug) console.debug(event, context);
+    },
     info: (event, context = {}) => {
       if (min <= LEVEL_WEIGHT.info) console.info(event, context);
     },

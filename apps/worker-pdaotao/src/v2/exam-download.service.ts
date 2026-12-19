@@ -3,8 +3,8 @@ import { scrapingData } from "lib/cheerio";
 import { BASE_URL } from "utils/base-url";
 import { createLogger } from "v2/logger";
 
-const FILE_EXT_RE = /\.(pdf|docx|xlsx|xls)(?:$|[?#])/i;
-const CACHE_TTL_SECONDS = 60 * 60 * 24 * 2;
+const FILE_EXT_RE = /\.(pdf|docx?|xlsx?|odt|ods|odp|odg)(?:$|[?#])/i;
+const CACHE_TTL_SECONDS = 60 * 60 * 24;
 
 function normalizeDownloadPath(href?: string | null): string | null {
   const raw = (href || "").trim();
@@ -77,10 +77,24 @@ export async function resolveExamDownloadLinkV2(
 ): Promise<string | null> {
   const log = createLogger(c.env as { LOG_LEVEL?: string });
   const cacheKey = `exam:direct-download-url:${examId}`;
-  const cachedUrl = await c.env.TIDTU_KV_V2.get(cacheKey);
-  if (cachedUrl) {
-    log.info("v2.exam-download.source.cache_hit", { examId, cacheKey });
-    return cachedUrl;
+  const kv = (c.env as any).TIDTU_KV_V2 as KVNamespace | undefined;
+
+  if (!kv) {
+    log.debug("v2.exam-download.cache.disabled", { examId, cacheKey });
+  } else {
+    try {
+      const cachedUrl = await kv.get(cacheKey);
+      if (typeof cachedUrl === "string" && /^https?:\/\//i.test(cachedUrl)) {
+        log.info("v2.exam-download.source.cache_hit", { examId, cacheKey });
+        return cachedUrl;
+      }
+    } catch (err) {
+      log.warn("v2.exam-download.cache.read_failed", {
+        examId,
+        cacheKey,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   const endpoint = detailEndpoint || `EXAM_LIST_Detail/?ID=${examId}&lang=VN`;
@@ -102,12 +116,25 @@ export async function resolveExamDownloadLinkV2(
     return null;
   }
 
-  await c.env.TIDTU_KV_V2.put(cacheKey, downloadUrl, { expirationTtl: CACHE_TTL_SECONDS });
-  log.info("v2.exam-download.source.cached", {
-    examId,
-    cacheKey,
-    detailEndpoint: endpoint,
-    downloadUrl,
-  });
+  if (kv) {
+    try {
+      await kv.put(cacheKey, downloadUrl, { expirationTtl: CACHE_TTL_SECONDS });
+      log.info("v2.exam-download.source.cached", {
+        examId,
+        cacheKey,
+        detailEndpoint: endpoint,
+        downloadUrl,
+      });
+    } catch (err) {
+      log.warn("v2.exam-download.cache.write_failed", {
+        examId,
+        cacheKey,
+        detailEndpoint: endpoint,
+        downloadUrl,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
   return downloadUrl;
 }

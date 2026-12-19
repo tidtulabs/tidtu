@@ -20,10 +20,19 @@ async function invalidateExamListCache(): Promise<void> {
 
   const token = process.env.WORKER_INTERNAL_API_TOKEN;
   const endpoint = `${baseUrl.replace(/\/+$/, "")}/api/v2/pdaotao/exam-list/cache/invalidate`;
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
 
   if (!response.ok) {
     const body = await response.text().catch(() => "");

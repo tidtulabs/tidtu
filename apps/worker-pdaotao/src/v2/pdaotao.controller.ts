@@ -57,6 +57,15 @@ export const invalidateExamListCache = async (c: Context) => {
 
   try {
     const result = await services.invalidateExamListCache(c);
+    if (!result.ok && (result as any).reason === "kv_not_configured") {
+      return response.serverError(c, "TIDTU_KV_V2 is not configured");
+    }
+    if (!result.ok) {
+      return c.json(
+        { success: false, message: "Failed to invalidate one or more cache keys", data: result },
+        500,
+      );
+    }
     return response.success(c, result);
   } catch (err: any) {
     return response.serverError(c, err.message);
