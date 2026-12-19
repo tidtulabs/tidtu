@@ -4,6 +4,7 @@ import { useMediaQuery } from "@vueuse/core";
 import {
   IconChevronRight,
   IconClock,
+  IconExternalLink,
   IconFileDescription,
   IconFileDownload,
   IconLoader3,
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ExamItem } from "../types/exam";
+import { formatExamPosition } from "../utils/formatExamPosition";
 
 const props = defineProps<{
   table: TableType<ExamItem>;
@@ -119,58 +121,62 @@ watch(
               >
                 <IconLoader3
                   v-if="downloadingRows.has(row.original.row)"
-                  class="w-6 h-6 mx-auto text-primary/80 animate-spin-fast pointer-events-none"
+                  class="w-5 h-5 mx-auto text-primary/80 animate-spin-fast pointer-events-none"
                 />
                 <IconFileDownload
                   v-else
-                  class="w-6 h-6 stroke-[1.25] cursor-pointer text-primary/80 hover:text-primary hover:scale-110 transition-transform ease-in-out"
-                />
-              </div>
-
-              <div
-                v-if="hasHiddenDetails(row)"
-                class="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center text-muted-foreground shrink-0"
-              >
-                <IconChevronRight
-                  class="w-4 h-4 transition-transform duration-200"
-                  :class="{ 'rotate-90': isRowExpanded(row) }"
+                  class="w-5 h-5 stroke-[1.25] cursor-pointer text-primary/80 hover:text-primary hover:scale-125 transition-transform ease-in-out"
                 />
               </div>
             </div>
           </div>
 
           <div
-            v-if="hasOutsideDetails(row) && !isRowExpanded(row)"
-            class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground font-medium pt-0.5"
+            v-if="
+              (showUploadDateOnMobile === true && row.original.uploadDate) ||
+              (showPageOnMobile === true && row.original.pagination)
+            "
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground pl-0.5"
           >
-            <div
+            <span
               v-if="showUploadDateOnMobile === true && row.original.uploadDate"
-              class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+              class="inline-flex items-center gap-1.5"
             >
               <IconClock class="h-3.5 w-3.5 shrink-0 text-primary/85" aria-hidden="true" />
               <span>{{ row.original.uploadDate }}</span>
-            </div>
-
-            <div
+            </span>
+            <span
               v-if="
                 showUploadDateOnMobile === true &&
                 showPageOnMobile === true &&
                 row.original.uploadDate &&
                 row.original.pagination
               "
-              class="hidden h-3 w-px shrink-0 self-center bg-border/70 sm:block"
-            ></div>
-
-            <div
+              class="hidden sm:inline-block h-3 w-px bg-border/70"
+            ></span>
+            <span
               v-if="showPageOnMobile === true && row.original.pagination"
-              class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+              class="inline-flex items-center gap-1.5"
             >
+              <a
+                v-if="row.original.examDetailsUrl"
+                :href="row.original.examDetailsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center text-primary/85 hover:text-primary hover:scale-125 transition-transform ease-in-out"
+                aria-label="Mở chi tiết danh sách thi"
+                title="Mở chi tiết danh sách thi"
+                @click.stop
+              >
+                <IconExternalLink class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
               <IconFileDescription
+                v-else
                 class="h-3.5 w-3.5 shrink-0 text-primary/85"
                 aria-hidden="true"
               />
-              <span>Trang {{ row.original.pagination }}:{{ row.original.row }}</span>
-            </div>
+              <span>Trang {{ formatExamPosition(row.original.pagination, row.original.row) }}</span>
+            </span>
           </div>
 
           <div
@@ -197,7 +203,20 @@ watch(
             ></div>
 
             <div v-if="row.original.pagination" class="flex items-center gap-2 min-w-0">
+              <a
+                v-if="row.original.examDetailsUrl"
+                :href="row.original.examDetailsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-6.5 h-6.5 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 hover:bg-primary/20 hover:scale-125 transition-transform ease-in-out"
+                aria-label="Mở chi tiết danh sách thi"
+                title="Mở chi tiết danh sách thi"
+                @click.stop
+              >
+                <IconExternalLink class="w-3.5 h-3.5 text-primary" />
+              </a>
               <div
+                v-else
                 class="w-6.5 h-6.5 rounded-lg bg-primary/10 flex items-center justify-center shrink-0"
               >
                 <IconFileDescription class="w-3.5 h-3.5 text-primary" />
@@ -205,7 +224,7 @@ watch(
               <div class="flex flex-col leading-none justify-center">
                 <span class="text-[10px] text-muted-foreground font-normal">Số trang</span>
                 <span class="font-medium text-foreground text-xs mt-1"
-                  >Trang {{ row.original.pagination }}:{{ row.original.row }}</span
+                  >Trang {{ formatExamPosition(row.original.pagination, row.original.row) }}</span
                 >
               </div>
             </div>
@@ -291,6 +310,7 @@ watch(
                       :aria-label="`Tải xuống ${row.original.examTitle}`"
                       title="Tải xuống"
                       @click="emit('download', row.original)"
+                      class="inline-flex cursor-pointer"
                     >
                       <IconLoader3
                         v-if="downloadingRows.has(row.original.row)"
@@ -298,7 +318,7 @@ watch(
                       />
                       <IconFileDownload
                         v-else
-                        class="w-7 h-7 stroke-[1.25] cursor-pointer mx-auto text-primary/80 hover:text-primary hover:scale-110 transition-transform ease-in-out"
+                        class="w-7 h-7 stroke-[1.25] cursor-pointer mx-auto text-primary/80 hover:text-primary hover:scale-125 transition-transform ease-in-out"
                       />
                     </div>
                   </template>

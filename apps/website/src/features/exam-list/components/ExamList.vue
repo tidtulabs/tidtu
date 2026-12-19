@@ -16,6 +16,7 @@ import { useExamListVisibility } from "../composables/useExamListVisibility";
 import { useExamListTour } from "../composables/useExamListTour";
 import type { ExamItem } from "../types/exam";
 import { HttpError } from "../api/httpError";
+import { formatExamPosition } from "../utils/formatExamPosition";
 import ExamListLoading from "./ExamListLoading.vue";
 import ExamListToolbar from "./ExamListToolbar.vue";
 import ExamListTable from "./ExamListTable.vue";
@@ -23,7 +24,7 @@ import ExamListPagination from "./ExamListPagination.vue";
 import QuickBugButton from "@/components/QuickBugButton.vue";
 import { useQuickBugReport } from "@/composables/useQuickBugReport";
 import { toast } from "vue-sonner";
-import { IconAlertTriangle } from "@tabler/icons-vue";
+import { IconAlertTriangle, IconExternalLink } from "@tabler/icons-vue";
 import { useTurnstile } from "@/composables/useTurnstile";
 import {
   Dialog,
@@ -132,10 +133,28 @@ const columns: ColumnDef<ExamItem>[] = [
   },
   {
     id: "page",
-    accessorFn: (row) => `${row.pagination}:${row.row} `,
+    accessorFn: (row) => formatExamPosition(row.pagination, row.row),
     header: "Số trang",
     cell: ({ row }) =>
-      h("div", { class: "text-foreground text-sm" }, row.getValue("page") as string),
+      h("div", { class: "flex items-center gap-2 text-foreground text-sm" }, [
+        h("span", row.getValue("page") as string),
+        row.original.examDetailsUrl
+          ? h(
+              "a",
+              {
+                href: row.original.examDetailsUrl,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class:
+                  "inline-flex text-primary/85 hover:text-primary hover:scale-125 transition-transform ease-in-out",
+                "aria-label": "Mở chi tiết danh sách thi",
+                title: "Mở chi tiết danh sách thi",
+                onClick: (e: Event) => e.stopPropagation(),
+              },
+              [h(IconExternalLink, { class: "h-3.5 w-3.5" })],
+            )
+          : null,
+      ]),
   },
   {
     accessorKey: "uploadDate",
