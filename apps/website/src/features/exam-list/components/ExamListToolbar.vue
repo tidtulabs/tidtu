@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import {
   IconAdjustmentsHorizontal,
   IconHelpCircle,
@@ -13,13 +14,14 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-defineProps<{
+const props = defineProps<{
   search: string;
   isFetchingAll: boolean;
   paginationCount: number;
   showUploadDate: boolean;
   showPage: boolean;
   showPagination: boolean;
+  pageSize: number;
 }>();
 
 const emit = defineEmits<{
@@ -28,10 +30,26 @@ const emit = defineEmits<{
   "toggle:uploadDate": [value: boolean];
   "toggle:page": [value: boolean];
   "toggle:pagination": [value: boolean];
+  "update:pageSize": [value: number];
   tour: [];
 }>();
-</script>
 
+const pageSizeInput = ref(String(props.pageSize));
+
+watch(
+  () => props.pageSize,
+  (value) => {
+    pageSizeInput.value = String(value);
+  },
+);
+
+function commitPageSize() {
+  const n = Math.floor(Number(pageSizeInput.value));
+  const next = Number.isFinite(n) && n >= 1 ? Math.min(n, 500) : 15;
+  pageSizeInput.value = String(next);
+  if (next !== props.pageSize) emit("update:pageSize", next);
+}
+</script>
 <template>
   <div
     class="sticky top-14 z-30 flex flex-col md:flex-row md:items-center justify-between gap-1.5 py-3 px-2 bg-background relative before:absolute before:content-[''] before:inset-x-2 before:bottom-0 before:h-px before:bg-border"
@@ -155,7 +173,7 @@ const emit = defineEmits<{
               <IconAdjustmentsHorizontal class="w-4 h-4 text-muted-foreground" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent class="w-48 p-3" align="end">
+          <PopoverContent class="w-56 p-3" align="end">
             <div class="space-y-3">
               <h4 class="font-bold text-[10px] uppercase tracking-wider text-muted-foreground">
                 Cấu hình hiển thị
@@ -181,6 +199,32 @@ const emit = defineEmits<{
                   :model-value="showPage"
                   @update:model-value="emit('toggle:page', $event)"
                 />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <Label
+                    for="page-size"
+                    class="text-xs font-medium cursor-pointer"
+                    :class="showPagination ? 'text-foreground' : 'text-muted-foreground'"
+                    >Số dòng/trang</Label
+                  >
+                  <Input
+                    id="page-size"
+                    v-model="pageSizeInput"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="15"
+                    class="h-7 w-14 rounded-md px-1 text-center text-xs tabular-nums shadow-none"
+                    :disabled="!showPagination"
+                    @change="commitPageSize"
+                    @keydown.enter.prevent="commitPageSize"
+                    @blur="commitPageSize"
+                  />
+                </div>
+                <p v-if="!showPagination" class="text-[10px] leading-tight text-muted-foreground">
+                  Bật phân trang để áp dụng
+                </p>
               </div>
             </div>
           </PopoverContent>

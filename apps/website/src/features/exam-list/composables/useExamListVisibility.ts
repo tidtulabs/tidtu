@@ -4,6 +4,14 @@ import type { VisibilityState } from "@tanstack/vue-table";
 
 const COMPACT_TABLE_QUERY = "(max-width: 1023px)";
 
+export const PAGE_SIZE_PRESETS = [5, 10, 15, 20, 30, 50] as const;
+
+function normalizePageSize(value: unknown): number {
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n) || n < 1) return 15;
+  return Math.min(n, 500);
+}
+
 export function useExamListVisibility() {
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -18,6 +26,11 @@ export function useExamListVisibility() {
   const showUploadDateOnMobile = useLocalStorage("examlist:showUploadDateOnMobile", true);
   const showPageOnMobile = useLocalStorage("examlist:showPageOnMobile", true);
   const showPagination = useLocalStorage("examlist:showPagination", isDesktop.value);
+  const pageSize = useLocalStorage<number>("examlist:pageSize", 15);
+
+  function setPageSize(value: unknown) {
+    pageSize.value = normalizePageSize(value);
+  }
 
   function toggleUploadDate(checked: boolean) {
     showUploadDateOnMobile.value = checked;
@@ -64,6 +77,8 @@ export function useExamListVisibility() {
     showUploadDateOnMobile,
     showPageOnMobile,
     showPagination,
+    pageSize,
+    setPageSize,
     toggleUploadDate,
     togglePage,
     togglePagination,

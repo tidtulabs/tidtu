@@ -75,6 +75,8 @@ const {
   showUploadDateOnMobile,
   showPageOnMobile,
   showPagination,
+  pageSize,
+  setPageSize,
   toggleUploadDate,
   togglePage,
   togglePagination,
@@ -196,7 +198,7 @@ const table = useVueTable({
   getExpandedRowModel: getExpandedRowModel(),
   getPaginationRowModel: getPaginationRowModel(),
   initialState: {
-    pagination: { pageSize: 10 },
+    pagination: { pageSize: 15 },
   },
   onColumnFiltersChange: (updaterOrValue) => {
     columnFilters.value = valueUpdater(updaterOrValue, columnFilters.value);
@@ -223,14 +225,19 @@ const table = useVueTable({
 const filteredRowCount = computed(() => table.getFilteredRowModel().rows.length);
 
 watch(
-  [isDesktop, filteredRowCount, exams, showPagination],
-  () => {
-    if (!showPagination.value) {
+  [isDesktop, filteredRowCount, exams, showPagination, pageSize],
+  ([, , , showPaging, size], prev) => {
+    if (!showPaging) {
       table.setPageSize(exams.value.length || 10);
-    } else {
-      const current = table.getState().pagination.pageSize;
-      table.setPageSize(current === exams.value.length ? 10 : current);
+      return;
     }
+
+    const normalized = Math.max(1, Math.floor(Number(size) || 15));
+    const current = table.getState().pagination.pageSize;
+    if (current !== normalized) table.setPageSize(normalized);
+
+    const prevSize = prev?.[4];
+    if (prev && prevSize !== size) table.setPageIndex(0);
   },
   { immediate: true },
 );
@@ -379,11 +386,13 @@ async function submitBugWithVerification() {
       :show-upload-date="columnVisibility.uploadDate !== false"
       :show-page="columnVisibility.page !== false"
       :show-pagination="showPagination"
+      :page-size="pageSize"
       @update:search="onSearchInput"
       @toggle:load-all="fetchMore"
       @toggle:upload-date="toggleUploadDate"
       @toggle:page="togglePage"
       @toggle:pagination="onTogglePagination"
+      @update:page-size="setPageSize"
       @tour="startTour"
     />
 
