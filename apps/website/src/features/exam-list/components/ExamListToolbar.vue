@@ -18,6 +18,9 @@ const props = defineProps<{
   search: string;
   isFetchingAll: boolean;
   paginationCount: number;
+  totalCount: number;
+  filteredCount: number;
+  isLoadAllEnabled: boolean;
   showUploadDate: boolean;
   showPage: boolean;
   showPagination: boolean;
@@ -26,6 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   "update:search": [value: string];
+  "clear-search": [];
   "toggle:loadAll": [value: boolean];
   "toggle:uploadDate": [value: boolean];
   "toggle:page": [value: boolean];
@@ -50,11 +54,12 @@ function commitPageSize() {
   if (next !== props.pageSize) emit("update:pageSize", next);
 }
 </script>
+
 <template>
   <div
-    class="sticky top-14 z-30 flex flex-col md:flex-row md:items-center justify-between gap-1.5 py-3 px-2 bg-background relative before:absolute before:content-[''] before:inset-x-2 before:bottom-0 before:h-px before:bg-border"
+    class="sticky top-14 z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 py-3 px-2 bg-background relative before:absolute before:content-[''] before:inset-x-2 before:bottom-0 before:h-px before:bg-border"
   >
-    <div class="relative w-full md:max-w-md min-w-0" data-tour="search-input">
+    <div class="relative w-full lg:max-w-md min-w-0" data-tour="search-input">
       <Input
         id="search"
         type="text"
@@ -85,7 +90,7 @@ function commitPageSize() {
       </span>
       <button
         v-if="search"
-        @click="emit('update:search', '')"
+        @click="emit('clear-search')"
         class="absolute end-0 inset-y-0 flex items-center justify-center px-2.5 text-muted-foreground hover:text-foreground transition-colors"
         aria-label="Xóa nội dung tìm kiếm"
       >
@@ -94,65 +99,70 @@ function commitPageSize() {
     </div>
 
     <div
-      class="flex items-center justify-between md:justify-end gap-4 text-sm w-full md:w-auto shrink-0"
+      class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-sm w-full lg:w-auto lg:justify-end lg:flex-nowrap shrink-0"
     >
-      <div class="flex items-center gap-3" data-tour="load-all-toggle">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger class="flex items-center gap-2">
-              <Switch
-                id="term"
-                class="scale-90 sm:scale-100"
-                :disabled="isFetchingAll"
-                @update:model-value="emit('toggle:loadAll', $event)"
-              />
-              <Label
-                for="term"
-                class="cursor-pointer font-medium text-foreground text-xs sm:text-sm whitespace-nowrap"
-              >
-                Tải tất cả
-              </Label>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Bật để tải tất cả danh sách thi</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-3">
+        <div class="order-1 flex items-center gap-3 sm:order-none" data-tour="load-all-toggle">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger class="flex items-center gap-2">
+                <Switch
+                  id="term"
+                  class="scale-90 sm:scale-100"
+                  :model-value="isLoadAllEnabled"
+                  :disabled="isFetchingAll"
+                  @update:model-value="emit('toggle:loadAll', $event)"
+                />
+                <Label
+                  for="term"
+                  class="cursor-pointer font-medium text-foreground text-xs sm:text-sm whitespace-nowrap"
+                >
+                  Tải tất cả
+                </Label>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p v-if="isLoadAllEnabled">Đang dùng toàn bộ dữ liệu đã tải để tìm kiếm/lọc</p>
+                <p v-else>Bật để tải tất cả danh sách thi</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
-        <div
-          class="flex items-center gap-2 text-muted-foreground shrink-0 h-8"
-          data-tour="pagination-badge"
-        >
-          <span
-            class="md:hidden flex items-center gap-1.5 bg-muted px-2.5 py-0.5 rounded-full text-[10px] font-semibold border h-6 shrink-0 transition-all duration-300"
-            :class="
-              isFetchingAll
-                ? 'border-primary bg-primary/5 text-primary animate-pulse'
-                : 'border-border text-muted-foreground'
-            "
+          <div
+            class="flex items-center gap-2 text-muted-foreground shrink-0 h-8"
+            data-tour="pagination-badge"
           >
-            <span>{{ paginationCount }}tr</span>
-          </span>
-          <span
-            class="hidden md:flex items-center gap-1.5 bg-muted px-3 py-1 rounded-full text-xs font-medium border h-7 shrink-0 transition-all duration-300"
-            :class="
-              isFetchingAll
-                ? 'border-primary bg-primary/5 text-primary animate-pulse'
-                : 'border-border text-muted-foreground'
-            "
-          >
-            <span class="lg:hidden">{{ paginationCount }} tr</span>
-            <span class="hidden lg:inline">Đã đồng bộ {{ paginationCount }} trang</span>
-          </span>
+            <span
+              class="md:hidden flex items-center gap-1.5 bg-muted px-2.5 py-0.5 rounded-full text-[10px] font-semibold border h-6 shrink-0 transition-all duration-300"
+              :class="
+                isFetchingAll
+                  ? 'border-primary bg-primary/5 text-primary animate-pulse'
+                  : 'border-border text-muted-foreground'
+              "
+            >
+              <span>{{ paginationCount }}tr</span>
+            </span>
+            <span
+              class="hidden md:flex items-center gap-1.5 bg-muted px-3 py-1 rounded-full text-xs font-medium border h-7 shrink-0 transition-all duration-300"
+              :class="
+                isFetchingAll
+                  ? 'border-primary bg-primary/5 text-primary animate-pulse'
+                  : 'border-border text-muted-foreground'
+              "
+            >
+              <span class="lg:hidden">{{ paginationCount }} tr</span>
+              <span class="hidden lg:inline">Đã đồng bộ {{ paginationCount }} trang</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1">
+      <div class="flex items-center justify-end gap-1.5" data-tour="view-options">
         <div class="relative">
           <button
             type="button"
             class="h-9 w-9 inline-flex items-center justify-center rounded-md border border-border bg-background hover:bg-muted shrink-0 text-muted-foreground transition-colors"
-            aria-label="Bật/tắt phân trang"
+            :aria-label="showPagination ? 'Tắt phân trang' : 'Bật phân trang'"
+            :aria-pressed="showPagination"
             data-tour="pagination-toggle"
             @click="emit('toggle:pagination', !showPagination)"
           >
@@ -235,11 +245,24 @@ function commitPageSize() {
           size="icon"
           class="h-9 w-9 rounded-md border border-border bg-background hover:bg-muted shrink-0"
           data-tour="help-button"
+          aria-label="Hướng dẫn"
           @click="emit('tour')"
         >
           <IconHelpCircle class="w-4 h-4 text-muted-foreground" />
         </Button>
       </div>
+      <p
+        class="basis-full whitespace-nowrap text-[11px] text-muted-foreground sm:text-xs lg:basis-auto lg:order-first"
+      >
+        <span v-if="search.trim()">
+          Hiển thị
+          <span class="font-semibold tabular-nums text-foreground">{{ filteredCount }}</span
+          >/<span class="tabular-nums text-foreground">{{ totalCount }}</span> kết quả
+        </span>
+        <span v-else>
+          <span class="font-semibold tabular-nums text-foreground">{{ totalCount }}</span> danh sách
+        </span>
+      </p>
     </div>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, ref, shallowRef, computed, watch, nextTick } from "vue";
+import { h, ref, shallowRef, computed, watch, nextTick, onMounted } from "vue";
 import { useDebounceFn, useMediaQuery, useLocalStorage } from "@vueuse/core";
 import {
   useVueTable,
@@ -17,6 +17,7 @@ import { useExamListTour } from "../composables/useExamListTour";
 import type { ExamItem } from "../types/exam";
 import { HttpError } from "../api/httpError";
 import { formatExamPosition } from "../utils/formatExamPosition";
+import { normalizeSearchText } from "../utils/normalizeSearchText";
 import ExamListLoading from "./ExamListLoading.vue";
 import ExamListToolbar from "./ExamListToolbar.vue";
 import ExamListTable from "./ExamListTable.vue";
@@ -46,7 +47,10 @@ declare module "@tanstack/vue-table" {
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value);
+  const query = normalizeSearchText(value);
+  if (!query) return true;
+  const cell = normalizeSearchText(row.getValue(columnId));
+  const itemRank = rankItem(cell, query);
   addMeta({ itemRank });
   return itemRank.passed;
 };
@@ -68,6 +72,7 @@ const {
   fetchMore,
   downloadFile,
   isSyncAvailable,
+  isLoadAllEnabled,
 } = useExamListData();
 
 const {
@@ -106,15 +111,47 @@ function onTogglePagination(checked: boolean) {
 
 const globalFilter = shallowRef("");
 const searchInput = shallowRef("");
-const debouncedSearch = useDebounceFn((value: string) => {
-  globalFilter.value = value;
+
+const commitSearch = useDebounceFn((value: string) => {
+  globalFilter.value = normalizeSearchText(value);
 }, 200);
+
+function syncSearchQuery(value: string) {
+  const url = new URL(window.location.href);
+  if (value) url.searchParams.set("q", value);
+  else url.searchParams.delete("q");
+  const next = url.pathname + url.search + url.hash;
+  const current = window.location.pathname + window.location.search + window.location.hash;
+  if (next !== current) window.history.replaceState(window.history.state, "", next);
+}
 
 function onSearchInput(value: string) {
   searchInput.value = value;
-  debouncedSearch(value);
+  const normalized = normalizeSearchText(value);
+  if (!normalized) {
+    globalFilter.value = "";
+    table.setPageIndex(0);
+    syncSearchQuery("");
+    return;
+  }
+  commitSearch(value);
   table.setPageIndex(0);
+  syncSearchQuery(normalized);
 }
+
+function clearSearch() {
+  searchInput.value = "";
+  globalFilter.value = "";
+  table.setPageIndex(0);
+  syncSearchQuery("");
+}
+
+onMounted(() => {
+  const q = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
+  if (!q) return;
+  searchInput.value = q;
+  globalFilter.value = normalizeSearchText(q);
+});
 
 const columnFilters = shallowRef<ColumnFiltersState>([]);
 
@@ -383,11 +420,15 @@ async function submitBugWithVerification() {
       :search="searchInput"
       :is-fetching-all="fetchingFlag.isFetching"
       :pagination-count="exams[exams.length - 1]?.pagination || 0"
+      :total-count="exams.length"
+      :filtered-count="filteredRowCount"
+      :is-load-all-enabled="isLoadAllEnabled"
       :show-upload-date="columnVisibility.uploadDate !== false"
       :show-page="columnVisibility.page !== false"
       :show-pagination="showPagination"
       :page-size="pageSize"
       @update:search="onSearchInput"
+      @clear-search="clearSearch"
       @toggle:load-all="fetchMore"
       @toggle:upload-date="toggleUploadDate"
       @toggle:page="togglePage"
@@ -401,9 +442,11 @@ async function submitBugWithVerification() {
         :table="table"
         :is-fetching-all="fetchingFlag.isFetching"
         :downloading-rows="downloadingRows"
+        :search-query="searchInput"
         :show-upload-date-on-mobile="showUploadDateOnMobile"
         :show-page-on-mobile="showPageOnMobile"
         @download="downloadFile"
+        @clear-search="clearSearch"
       />
     </div>
 

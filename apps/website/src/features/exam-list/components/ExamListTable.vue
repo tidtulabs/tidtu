@@ -21,6 +21,7 @@ import {
   TableHead,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import type { ExamItem } from "../types/exam";
 import { formatExamPosition } from "../utils/formatExamPosition";
 
@@ -28,12 +29,14 @@ const props = defineProps<{
   table: TableType<ExamItem>;
   isFetchingAll: boolean;
   downloadingRows: Set<number>;
+  searchQuery?: string;
   showUploadDateOnMobile?: boolean;
   showPageOnMobile?: boolean;
 }>();
 
 const emit = defineEmits<{
   download: [exam: ExamItem];
+  "clear-search": [];
 }>();
 
 const isCompactTable = useMediaQuery("(max-width: 1023px)");
@@ -44,6 +47,7 @@ const allowCompactScroll = computed(() => {
 });
 
 const rows = computed(() => props.table.getRowModel().rows);
+const hasActiveSearch = computed(() => (props.searchQuery ?? "").trim().length > 0);
 
 const expandedRows = ref<Set<string>>(new Set());
 
@@ -112,22 +116,21 @@ watch(
                 />
               </div>
 
-              <div
-                role="button"
+              <button
+                type="button"
                 :aria-label="`Tải xuống ${row.original.examTitle}`"
                 title="Tải xuống"
+                :disabled="downloadingRows.has(row.original.row)"
                 @click.stop="emit('download', row.original)"
-                class="p-1 rounded-md text-primary/80 hover:text-primary transition-colors cursor-pointer shrink-0"
+                class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-primary/80 transition-transform ease-in-out hover:scale-125 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-60"
               >
                 <IconLoader3
                   v-if="downloadingRows.has(row.original.row)"
-                  class="w-5 h-5 mx-auto text-primary/80 animate-spin-fast pointer-events-none"
+                  class="h-6 w-6 animate-spin-fast pointer-events-none"
+                  aria-hidden="true"
                 />
-                <IconFileDownload
-                  v-else
-                  class="w-5 h-5 stroke-[1.25] cursor-pointer text-primary/80 hover:text-primary hover:scale-125 transition-transform ease-in-out"
-                />
-              </div>
+                <IconFileDownload v-else class="h-6 w-6 stroke-[1.5]" aria-hidden="true" />
+              </button>
             </div>
           </div>
 
@@ -244,7 +247,18 @@ watch(
       </template>
 
       <template v-else>
-        <div class="p-8 text-center text-muted-foreground text-sm">Không có dữ liệu</div>
+        <div class="p-8 text-center text-sm text-muted-foreground">
+          <template v-if="hasActiveSearch">
+            <p class="font-medium text-foreground">Không tìm thấy kết quả</p>
+            <p class="mt-1 text-xs">Không có danh sách nào khớp với "{{ searchQuery?.trim() }}".</p>
+            <Button variant="outline" size="sm" class="mt-3 h-8" @click="emit('clear-search')">
+              Xóa tìm kiếm
+            </Button>
+          </template>
+          <template v-else>
+            <p>Không có dữ liệu</p>
+          </template>
+        </div>
       </template>
     </div>
 
@@ -257,24 +271,28 @@ watch(
             allowCompactScroll ? 'min-w-max table-fixed lg:min-w-full' : 'min-w-full table-fixed',
           ]"
         >
-          <TableHeader class="border-b border-border/60 bg-muted/30">
-            <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+          <TableHeader class="border-b border-border/60 bg-muted/35">
+            <TableRow
+              v-for="headerGroup in table.getHeaderGroups()"
+              :key="headerGroup.id"
+              class="hover:bg-transparent"
+            >
               <TableHead
                 v-for="header in headerGroup.headers"
                 :key="header.id"
                 :class="[
-                  'font-bold text-primary py-2.5 px-2 sm:px-4 text-xs sm:text-sm uppercase tracking-wide',
+                  'h-10 px-2 sm:px-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground',
                   header.column.id === 'examDetailsUrl'
-                    ? 'text-center w-20 md:w-24 whitespace-nowrap'
+                    ? 'w-20 whitespace-nowrap text-center md:w-24'
                     : header.column.id === 'examTitle'
                       ? allowCompactScroll
-                        ? 'text-left min-w-0 whitespace-normal lg:min-w-0 lg:w-full'
-                        : 'text-left w-full min-w-0 whitespace-normal'
+                        ? 'min-w-0 whitespace-normal text-left lg:min-w-0 lg:w-full'
+                        : 'w-full min-w-0 whitespace-normal text-left'
                       : header.column.id === 'page'
-                        ? 'text-left w-20 lg:w-28 whitespace-nowrap'
+                        ? 'w-20 whitespace-nowrap text-left lg:w-28'
                         : header.column.id === 'uploadDate'
-                          ? 'text-left w-28 lg:w-36 whitespace-nowrap'
-                          : 'text-left whitespace-nowrap',
+                          ? 'w-28 whitespace-nowrap text-left lg:w-36'
+                          : 'whitespace-nowrap text-left',
                 ]"
               >
                 <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
@@ -282,7 +300,7 @@ watch(
             </TableRow>
           </TableHeader>
 
-          <TableBody class="text-sm sm:text-base">
+          <TableBody class="text-sm">
             <template v-if="rows.length || isFetchingAll">
               <TableRow
                 v-for="row in rows"
@@ -293,7 +311,7 @@ watch(
                   v-for="cell in row.getVisibleCells()"
                   :key="cell.id"
                   :class="[
-                    'py-2 px-2 sm:px-4 min-w-0 font-medium text-foreground',
+                    'py-1.5 px-2 sm:px-4 min-w-0 font-medium text-foreground',
                     cell.column.id === 'examTitle'
                       ? allowCompactScroll
                         ? 'min-w-0 whitespace-normal break-words lg:min-w-0 lg:w-full'
@@ -305,22 +323,21 @@ watch(
                   ]"
                 >
                   <template v-if="cell.column.id === 'examDetailsUrl'">
-                    <div
-                      role="button"
+                    <button
+                      type="button"
                       :aria-label="`Tải xuống ${row.original.examTitle}`"
                       title="Tải xuống"
+                      :disabled="downloadingRows.has(row.original.row)"
                       @click="emit('download', row.original)"
-                      class="inline-flex cursor-pointer"
+                      class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-primary/80 transition-transform ease-in-out hover:scale-125 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-60"
                     >
                       <IconLoader3
                         v-if="downloadingRows.has(row.original.row)"
-                        class="w-7 h-7 mx-auto text-primary/80 animate-spin-fast pointer-events-none"
+                        class="h-6 w-6 animate-spin-fast pointer-events-none"
+                        aria-hidden="true"
                       />
-                      <IconFileDownload
-                        v-else
-                        class="w-7 h-7 stroke-[1.25] cursor-pointer mx-auto text-primary/80 hover:text-primary hover:scale-125 transition-transform ease-in-out"
-                      />
-                    </div>
+                      <IconFileDownload v-else class="h-6 w-6 stroke-[1.5]" aria-hidden="true" />
+                    </button>
                   </template>
                   <template v-else-if="cell.column.id === 'examTitle'">
                     <div class="flex gap-2 items-start min-w-0">
@@ -353,7 +370,7 @@ watch(
                   v-for="column in table.getVisibleFlatColumns()"
                   :key="column.id"
                   :class="[
-                    'py-2.5 px-2 sm:px-4 min-w-0',
+                    'py-1.5 px-2 sm:px-4 min-w-0',
                     column.id === 'examTitle'
                       ? allowCompactScroll
                         ? 'min-w-0 lg:min-w-0 lg:w-full'
@@ -378,9 +395,25 @@ watch(
               <TableRow>
                 <TableCell
                   :colspan="table.getVisibleFlatColumns().length || table.getAllColumns().length"
-                  class="h-32 text-center text-muted-foreground"
+                  class="h-36 text-center text-muted-foreground"
                 >
-                  Không có dữ liệu
+                  <template v-if="hasActiveSearch">
+                    <div class="flex flex-col items-center justify-center gap-1">
+                      <p class="font-medium text-foreground">Không tìm thấy kết quả</p>
+                      <p class="text-xs">
+                        Không có danh sách nào khớp với "{{ searchQuery?.trim() }}".
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        class="mt-2 h-8"
+                        @click="emit('clear-search')"
+                      >
+                        Xóa tìm kiếm
+                      </Button>
+                    </div>
+                  </template>
+                  <template v-else> Không có dữ liệu </template>
                 </TableCell>
               </TableRow>
             </template>

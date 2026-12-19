@@ -215,5 +215,6 @@ export function useExamListData() {
     fetchMore,
     downloadFile,
     isSyncAvailable,
+    isLoadAllEnabled,
   };
 }
